@@ -118,10 +118,10 @@ static void grid_get_property ( GObject *self, guint id, GValue *value,
   switch(id)
   {
     case GRID_HSCROLL:
-      return g_value_set_boolean(value, priv->hscroll);
+      g_value_set_boolean(value, priv->hscroll);
       break;
     case GRID_VSCROLL:
-      return g_value_set_boolean(value, priv->hscroll);
+      g_value_set_boolean(value, priv->hscroll);
       break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID(self, id, spec);
