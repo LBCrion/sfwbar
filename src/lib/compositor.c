@@ -110,7 +110,7 @@ static value_t lib_compositor_lib_window_info ( vm_t *vm, value_t p[], gint np )
 
   widget = vm_widget_get(vm, np==2? value_get_string(p[0]) : NULL);
 
-  if( (win = flow_item_get_source(widget)) )
+  if(widget && IS_TASKBAR_ITEM(widget) && (win = flow_item_get_source(widget)))
   {
     if(!g_ascii_strcasecmp(value_get_string(p[np-1]), "appid"))
       return value_new_string(win->appid);
