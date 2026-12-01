@@ -780,7 +780,7 @@ static gboolean bar_mirror_check ( GtkWidget *self, gchar *monitor )
   {
     if(*((gchar *)priv->mirror_targets->pdata[i])=='!')
     {
-      if(g_pattern_match_simple(priv->mirror_targets->pdata[i] + sizeof(gchar),
+      if(g_pattern_match_simple((gchar *)priv->mirror_targets->pdata[i] + 1,
             monitor))
         return FALSE;
     }
