@@ -119,9 +119,19 @@ Private {
       }
     }"
 
+  Function ElapsedStr ( t ) {
+  if t>3600*24
+    Return Str(t/(3600*24), 0) + " days ago";
+  if t>3600
+    Return Str(t/3600, 0) + " hours ago";
+  if t>60
+    Return Str(t/60, 0) + " monutes ago";
+  Return "Just now";
+  }
+
   Function XNotificationUpdate() {
     Var i = 0;
-    ClearWidget(id + "_grid")
+    WidgetClear(id + "_grid")
     Config(ReplaceAll( XNotificationTmpl,
       "@NOTIF_ID@", id,
       "@NOTIF_SUMMARY@", Markup(summary),
@@ -137,7 +147,7 @@ Private {
   }
 
   Function XNotificationRemove() {
-    ClearWidget(id + "_grid")
+    WidgetClear(id + "_grid")
   }
 
   PopUp "XNotificationWindow" {

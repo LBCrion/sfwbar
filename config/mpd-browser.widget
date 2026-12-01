@@ -138,7 +138,7 @@ Private {
             );
     Config(CfgInfo+"};");
     for(Var j=i; j<=MpdQueueMax; j=j+1)
-      ClearWidget("mpd_queue_grid_" + Str(j));
+      WidgetClear("mpd_queue_grid_" + Str(j));
     MpdQueueMax = i;
     MpdQueueSelection = [];
     EmitTrigger("mpd-browser-selection");
@@ -175,7 +175,7 @@ Private {
           "%GRID%", "db",
           "%LEVEL%", Str(MpdFilterLevel-1));
     Else
-      ClearWidget("mpd_db_grid_0");
+      WidgetClear("mpd_db_grid_0");
     for(Var i=0; i<arraysize(list); i=i+1)
       If list[i]!="" {
         CfgInfo = CfgInfo + ReplaceAll(BrowserTmpl,
@@ -186,10 +186,10 @@ Private {
           "%GRID%", "db",
           "%LEVEL%", Str(MpdFilterLevel+1)); }
       Else
-        ClearWidget("mpd_db_grid_" + Str(i+1));
+        WidgetClear("mpd_db_grid_" + Str(i+1));
     Config(CfgInfo+"};");
     for(Var j=i+1; j<=MpdDbMax; j=j+1)
-      ClearWidget("mpd_db_grid_" + Str(j));
+      WidgetClear("mpd_db_grid_" + Str(j));
     MpdDbMax = i+1;
     MpdDbSelection = [];
     EmitTrigger("mpd-browser-selection");
@@ -218,7 +218,7 @@ Private {
           );
     Config(CfgInfo+"};");
     for(Var j=i+1; j<=MpdDbMax; j=j+1)
-      ClearWidget("mpd_db_grid_" + Str(j));
+      WidgetClear("mpd_db_grid_" + Str(j));
     MpdDbMax = i+1;
     MpdDbSelection = [];
     EmitTrigger("mpd-browser-selection");
@@ -261,6 +261,8 @@ Private {
       loc(1,2);
       grid "mpd_database" {
         style = "mpd_playlist";
+        hexpand = TRUE;
+        vexpand = TRUE;
         vscroll = TRUE;
         hscroll = TRUE;
       }
@@ -288,6 +290,8 @@ Private {
       loc(3,2);
       grid "mpd_playlist" {
         style = "mpd_playlist";
+        hexpand = TRUE;
+        vexpand = TRUE;
         vscroll = TRUE;
         hscroll = TRUE;
       }
@@ -365,11 +369,6 @@ grid#mpd_playlist_sizer {
   border-radius: 5px;
   min-width: 200px;
   min-height: 400px;
-}
-
-grid#mpd_playlist {
-  -GtkWidget-vexpand: true;
-  -GtkWidget-hexpand: true;
 }
 
 image#mpd_playlist_control {

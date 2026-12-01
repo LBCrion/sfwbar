@@ -8,16 +8,16 @@ Private {
 
     wins = WidgetChildren("target");
     for(i = 0; i <ArraySize(wins); i=i+1)
-      If WidgetState(wins[i], 1) {
-        UserState(wins[i], "off");
+      If WidgetGetState(wins[i], 1) {
+        WidgetSetState(wins[i], "off");
         UnMinimize(wins[i]);
       }
     If FocusedWindow!='' {
-      Focus(FocusEdWindow);
+      Focus(FocusedWindow);
       FocusedWindow = '';
     }
 
-    UserState("off")
+    WidgetSetState("off")
   }
 
   Function HideWindows() {
@@ -28,11 +28,11 @@ Private {
       If WindowInfo(wins[i], "focused") & FocusedWindow=''
         FocusedWindow = wins[i];
       If !WindowInfo(wins[i], "minimized") {
-        UserState(wins[i], "on");
+        WidgetSetState(wins[i], "on");
         Minimize(wins[i]);
       }
     }
-    UserState("on")
+    WidgetSetState("on")
   }
 
   layout {
@@ -42,7 +42,7 @@ Private {
       class = "module";
       tooltip = GT("Show Desktop")
       action = {
-        if WidgetState(1)
+        if WidgetGetState(1)
           ShowWindows();
         else
           HideWindows();

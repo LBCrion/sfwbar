@@ -45,8 +45,8 @@ Private {
   }
 
   Function XWifiRemove() {
-    ClearWidget(Replace(id, "'", "") + "_gridKnown")
-    ClearWidget(Replace(id, "'", "") + "_gridOther")
+    WidgetClear(Replace(id, "'", "") + "_gridKnown")
+    WidgetClear(Replace(id, "'", "") + "_gridOther")
   }
 
   Function XWifiConnect() {

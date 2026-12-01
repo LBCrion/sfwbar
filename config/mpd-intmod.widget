@@ -128,8 +128,8 @@ Private {
     }
   }
 
-  TriggerAction "mpd", UpdateWidget("mpd_icon")
-  TriggerAction "mpd", UpdateWidget("mpd_progress")
+  TriggerAction "mpd", WidgetUpdate("mpd_icon")
+  TriggerAction "mpd", WidgetUpdate("mpd_progress")
 
   export button "mpd_icon" {
     value = ReplaceAll(MpdIconTmpl,

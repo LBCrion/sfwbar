@@ -1,36 +1,33 @@
-Scanner {
-  MpdClient("") {
-    MpdTitle = RegEx("Title: (.*)")
-    MpdArtist = RegEx("Artist: (.*)")
-    MpdState = RegEx("state: (.*)")
-  }
-}
+#Api2
 
-layout {
-    style = If(MpdState.count=0,"hidden","frame")
+module("mpd");
+
+export grid {
+    style = If(MpdInfo("State")="", "hidden", "frame");
     css = "* { -GtkWidget-direction: right; }"
+    tooltip = MpdInfo("Artist") + "\n" + MpdInfo("Title");
     image {
-      style="mpd"
-      value = "icons/misc/rewind.svg"
-      action = MpdCmd "previous"
-      tooltip = $MpdArtist + "\n" + $MpdTitle
+      style = "mpd"
+      value = "media-seek-backward";
+      action = MpdCmd("previous");
+      trigger = "mpd"
     }
     image {
-      style="mpd"
-      value = "icons/misc/play.svg"
-      action = MpdCmd "play"
-      tooltip = $MpdArtist + "\n" + $MpdTitle
+      style = "mpd";
+      value = "media-playback-start";
+      action = MpdCmd(If(MpdInfo("state")="play","pause","play"))
+      trigger = "mpd"
     }
     image {
-      style="mpd"
-      value = "icons/misc/stop.svg"
-      action = MpdCmd "stop"
-      tooltip = $MpdArtist + "\n" + $MpdTitle
+      style = "mpd"
+      value = "media-playback-stop";
+      action = MpdCmd("stop");
+      trigger = "mpd"
     }
     image {
-      style="mpd"
-      value = "icons/misc/fforward.svg"
-      action = MpdCmd "next"
-      tooltip = $MpdArtist + "\n" + $MpdTitle
+      style = "mpd"
+      value = "media-seek-forward";
+      action = MpdCmd("next");
+      trigger = "mpd"
     }
 }

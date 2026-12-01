@@ -152,7 +152,7 @@ Private {
         icon_stop);
   }
 
-  TriggerAction "mpd", UpdateWidget("mpd_progress")
+  TriggerAction "mpd", WidgetUpdate("mpd_progress")
 
   export button "mpd" {
     value = BuildSvg();
@@ -163,7 +163,7 @@ Private {
     action[ScrollUp] = MpdCmd("seekcur +5");
     action[ScrollDown] = MpdCmd("seekcur -5");
     action[Configure] =
-      Config("TriggerAction 'mpd', UpdateWidget('" + WidgetId() + "')");
+      Config("TriggerAction 'mpd', WidgetUpdate('" + WidgetId() + "')");
     interval = 1000;
   }
 }

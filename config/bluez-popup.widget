@@ -89,15 +89,15 @@ Private {
   }
 
   Function XBluezRemove() {
-    ClearWidget(Path + "_grid_avail");
-    ClearWidget(Path + "_grid_paired");
+    WidgetClear(Path + "_grid_avail");
+    WidgetClear(Path + "_grid_paired");
   }
 
   Function XBluezPop() {
-    If !WidgetState(1)
+    If !WidgetGetState(1)
       BluezScan(scan_timeout);
 
-    UserState(If(WidgetState(1),"off","on"))
+    WidgetSetState(If(WidgetGetState(1), "off", "on"))
     PopUp("XBluezWindow");
   }
 

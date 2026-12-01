@@ -6,7 +6,7 @@ Private {
   include("wifi.widget")
 
   function ToggleNet() {
-    UserState(If(WidgetState(1)=0,"on","off"));
+    WidgetSetState(If(WidgetGetState(1)=0,"on","off"));
     UpdateWidget();
   }
 
@@ -18,7 +18,7 @@ Private {
                   "network"
                 ))
       value = If(NetInfo('ip')='', 'Disconnected ⚠',
-        If(WidgetState(1),
+        If(WidgetGetState(1),
           NetInfo("interface") + ": " + NetInfo("ip") + "/" + NetInfo("cidr"),
           If(NetInfo("Essid")="",
             NetInfo("ip") + ": " + NetInfo("cidr") + " ",
