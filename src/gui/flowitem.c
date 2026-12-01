@@ -170,7 +170,7 @@ gint flow_item_check_source ( GtkWidget *self, gconstpointer source )
     return FLOW_ITEM_GET_CLASS(self)->comp_source(
         flow_item_get_source(self), source);
   else
-    return GPOINTER_TO_INT(flow_item_get_source(self) - source);
+    return flow_item_get_source(self) != source;
 }
 
 gint flow_item_compare ( GtkWidget *p1, GtkWidget *p2, GtkWidget *parent )
