@@ -771,7 +771,7 @@ static gboolean parser_params_parse ( GScanner *scanner, GByteArray *code )
 
 gboolean parser_function_build ( GScanner *scanner )
 {
-  GByteArray *code = code;
+  GByteArray *code;
   guint8 data[sizeof(value_t)+1];
   gchar *name;
 
