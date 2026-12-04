@@ -107,10 +107,20 @@ void css_custom_handle ( GtkWidget *widget )
       gtk_widget_queue_allocate(gtk_widget_get_ancestor(widget, GTK_TYPE_GRID));
     gtk_widget_style_get(widget, "background-effect", &effect, NULL);
     background_effect_set(widget, effect);
-    gtk_widget_style_get(widget, "halign", &align, NULL);
-    gtk_widget_set_halign(widget, align);
-    gtk_widget_style_get(widget, "valign", &align, NULL);
+    if(parent && IS_BASE_WIDGET(parent))
+      g_object_get(G_OBJECT(parent), "valign", &align, NULL);
+    else
+      align = G_MAXINT;
+    if(align == G_MAXINT)
+      gtk_widget_style_get(widget, "valign", &align, NULL);
     gtk_widget_set_valign(widget, align);
+    if(parent && IS_BASE_WIDGET(parent))
+      g_object_get(G_OBJECT(parent), "halign", &align, NULL);
+    else
+      align = G_MAXINT;
+    if(align == G_MAXINT)
+      gtk_widget_style_get(widget, "halign", &align, NULL);
+    gtk_widget_set_halign(widget, align);
   }
   if(IS_GRID(widget))
     grid_style_updated(base_widget_get_child(widget), widget);

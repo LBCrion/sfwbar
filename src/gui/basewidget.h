@@ -67,6 +67,7 @@ struct _BaseWidgetPrivate
   GtkWidget *mirror_parent;
   vm_store_t *store, *pstore;
   tristate_t hexpand, vexpand;
+  gint halign, valign;
 };
 
 typedef struct _base_widget_attachment {

@@ -32,6 +32,8 @@ enum {
   BASE_WIDGET_CLASS,
   BASE_WIDGET_HEXPAND,
   BASE_WIDGET_VEXPAND,
+  BASE_WIDGET_VALIGN,
+  BASE_WIDGET_HALIGN,
   BASE_WIDGET_DISABLE,
 };
 
@@ -41,6 +43,15 @@ GEnumValue tristate_defs[] = {
   { TRISTATE_FALSE, "false", "false" },
   { 0, NULL, NULL },
 };
+
+static GEnumValue align_defs [] = {
+  {GTK_ALIGN_FILL, "fill", "fill"},
+  {GTK_ALIGN_START, "start", "start"},
+  {GTK_ALIGN_END, "end", "end"},
+  {GTK_ALIGN_CENTER, "center", "center"},
+  {GTK_ALIGN_BASELINE, "baseline", "baseline"},
+  {G_MAXINT, "unset", "unset"},
+  {0, NULL, NULL}};
 
 static GList *widgets_scan, *widgets_add, *widgets_remove;
 static GMutex widget_scan_mutex, base_widget_live_mutex;
@@ -129,8 +140,10 @@ static gboolean base_widget_style ( GtkWidget *self )
     return FALSE;
 
   g_mutex_lock(&priv->style->mutex);
-  gtk_widget_set_name(base_widget_get_child(self),
-      value_get_string(priv->style->cache));
+  if(g_strcmp0(gtk_widget_get_name(base_widget_get_child(self)),
+        value_get_string(priv->style->cache)))
+    gtk_widget_set_name(base_widget_get_child(self),
+        value_get_string(priv->style->cache));
   if(!priv->local_state)
     g_list_foreach(priv->mirror_children,
         (GFunc)gtk_widget_set_name, value_get_string(priv->style->cache));
@@ -793,6 +806,12 @@ static void base_widget_get_property ( GObject *self, guint id, GValue *value,
     case BASE_WIDGET_VEXPAND:
       g_value_set_enum(value, priv->vexpand);
       break;
+    case BASE_WIDGET_HALIGN:
+      g_value_set_enum(value, priv->halign);
+      break;
+    case BASE_WIDGET_VALIGN:
+      g_value_set_enum(value, priv->valign);
+      break;
     case BASE_WIDGET_DISABLE:
       g_value_set_boolean(value, priv->disabled);
       break;
@@ -934,6 +953,17 @@ static void base_widget_set_property ( GObject *self, guint id,
         gtk_widget_set_vexpand(base_widget_get_child(GTK_WIDGET(self)),
             priv->vexpand);
       break;
+    case BASE_WIDGET_HALIGN:
+      priv->halign = g_value_get_enum(value);
+      if(priv->halign != G_MAXINT)
+        gtk_widget_set_halign(base_widget_get_child(GTK_WIDGET(self)), priv->halign);
+      break;
+    case BASE_WIDGET_VALIGN:
+      priv->valign = g_value_get_enum(value);
+      if(priv->valign != G_MAXINT)
+        gtk_widget_set_valign(base_widget_get_child(GTK_WIDGET(self)),
+            priv->valign);
+      break;
     case BASE_WIDGET_DISABLE:
       priv->disabled = g_value_get_boolean(value);
       break;
@@ -962,7 +992,7 @@ static void base_widget_map ( GtkWidget *self )
 
 static void base_widget_class_init ( BaseWidgetClass *kclass )
 {
-  GType tristate_enum;
+  GType tristate_enum, align_enum;
   kclass->action_exec = base_widget_action_exec_impl;
   kclass->mirror = base_widget_mirror_impl;
 
@@ -985,6 +1015,7 @@ static void base_widget_class_init ( BaseWidgetClass *kclass )
   GTK_WIDGET_CLASS(kclass)->map = base_widget_map;
 
   tristate_enum = g_enum_register_static("tristate", tristate_defs);
+  align_enum = g_enum_register_static("align", align_defs);
   g_object_class_install_property(G_OBJECT_CLASS(kclass), BASE_WIDGET_STORE,
       g_param_spec_pointer("store", "store", "no_config", G_PARAM_READWRITE));
   g_object_class_install_property(G_OBJECT_CLASS(kclass), BASE_WIDGET_ID,
@@ -1027,10 +1058,16 @@ static void base_widget_class_init ( BaseWidgetClass *kclass )
         "user-state", "no_config", 0, UINT_MAX, 0, G_PARAM_READWRITE));
   g_object_class_install_property(G_OBJECT_CLASS(kclass), BASE_WIDGET_HEXPAND,
       g_param_spec_enum("hexpand", "horizontal expand", "sfwbar_config",
-        tristate_enum, TRISTATE_UNINIT, G_PARAM_READWRITE));
+        tristate_enum, TRISTATE_UNINIT, G_PARAM_READWRITE | G_PARAM_CONSTRUCT));
   g_object_class_install_property(G_OBJECT_CLASS(kclass), BASE_WIDGET_VEXPAND,
       g_param_spec_enum("vexpand", "vertical expand", "sfwbar_config",
-        tristate_enum, TRISTATE_UNINIT, G_PARAM_READWRITE));
+        tristate_enum, TRISTATE_UNINIT, G_PARAM_READWRITE | G_PARAM_CONSTRUCT));
+  g_object_class_install_property(G_OBJECT_CLASS(kclass), BASE_WIDGET_HALIGN,
+      g_param_spec_enum("halign", "horizontal alignment", "sfwbar_config",
+        align_enum, G_MAXINT, G_PARAM_READWRITE | G_PARAM_CONSTRUCT));
+  g_object_class_install_property(G_OBJECT_CLASS(kclass), BASE_WIDGET_VALIGN,
+      g_param_spec_enum("valign", "vertical alignment", "sfwbar_config",
+        align_enum, G_MAXINT, G_PARAM_READWRITE | G_PARAM_CONSTRUCT));
 
   base_widgets = g_ptr_array_new();
 }
