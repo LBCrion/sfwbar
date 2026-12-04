@@ -24,7 +24,7 @@ static void scale_style_updated ( GtkWidget *widget, GtkWidget *self )
   gint dir;
 
   priv = scale_get_instance_private(SCALE(self));
-  gtk_widget_style_get(priv->scale, "direction", &dir, NULL);
+  dir = base_widget_get_direction(self);
   if(priv->dir == dir)
     return;
   priv->dir = dir;

@@ -30,6 +30,7 @@ struct _BaseWidgetClass
   GtkEventBoxClass parent_class;
 
   void (*update_value)(GtkWidget *self);
+  void (*set_direction)(GtkWidget *self, gint dir);
   void (*mirror)(GtkWidget *self, GtkWidget *src);
   gboolean (*action_exec)( GtkWidget *self, gint slot, GdkEvent *ev );
   void (*action_configure)( GtkWidget *self, gint slot );
@@ -67,7 +68,7 @@ struct _BaseWidgetPrivate
   GtkWidget *mirror_parent;
   vm_store_t *store, *pstore;
   tristate_t hexpand, vexpand;
-  gint halign, valign;
+  gint halign, valign, direction;
 };
 
 typedef struct _base_widget_attachment {
@@ -110,6 +111,8 @@ guint16 base_widget_state_build ( GtkWidget *self, window_t *win );
 void base_widget_autoexec ( GtkWidget *self, gpointer data );
 GtkWidget *base_widget_mirror ( GtkWidget *src );
 GdkModifierType base_widget_get_modifiers ( GtkWidget *self );
+void base_widget_set_direction ( GtkWidget *self, gint dir );
+gint base_widget_get_direction ( GtkWidget *self );
 gboolean base_widget_action_exec ( GtkWidget *, gint, GdkEvent *);
 gboolean base_widget_check_action_slot ( GtkWidget *self, gint slot );
 void base_widget_action_configure ( GtkWidget *self, gint slot );

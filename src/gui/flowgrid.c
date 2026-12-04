@@ -409,7 +409,7 @@ gboolean flow_grid_update ( GtkWidget *self )
     axis_cols = FALSE;
   else
   {
-    gtk_widget_style_get(priv->grid, "direction", &dir, NULL);
+    dir = base_widget_get_direction(self);
     axis_cols = (dir == GTK_POS_TOP || dir == GTK_POS_BOTTOM);
   }
 

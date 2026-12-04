@@ -34,6 +34,7 @@ enum {
   BASE_WIDGET_VEXPAND,
   BASE_WIDGET_VALIGN,
   BASE_WIDGET_HALIGN,
+  BASE_WIDGET_DIRECTION,
   BASE_WIDGET_DISABLE,
 };
 
@@ -50,6 +51,14 @@ static GEnumValue align_defs [] = {
   {GTK_ALIGN_END, "end", "end"},
   {GTK_ALIGN_CENTER, "center", "center"},
   {GTK_ALIGN_BASELINE, "baseline", "baseline"},
+  {G_MAXINT, "unset", "unset"},
+  {0, NULL, NULL}};
+
+static GEnumValue dir_defs [] = {
+  {GTK_POS_TOP, "top", "top"},
+  {GTK_POS_BOTTOM, "bottom", "bottom"},
+  {GTK_POS_LEFT, "left", "left"},
+  {GTK_POS_RIGHT, "right", "right"},
   {G_MAXINT, "unset", "unset"},
   {0, NULL, NULL}};
 
@@ -812,6 +821,9 @@ static void base_widget_get_property ( GObject *self, guint id, GValue *value,
     case BASE_WIDGET_VALIGN:
       g_value_set_enum(value, priv->valign);
       break;
+    case BASE_WIDGET_DIRECTION:
+      g_value_set_enum(value, priv->dir);
+      break;
     case BASE_WIDGET_DISABLE:
       g_value_set_boolean(value, priv->disabled);
       break;
@@ -964,6 +976,11 @@ static void base_widget_set_property ( GObject *self, guint id,
         gtk_widget_set_valign(base_widget_get_child(GTK_WIDGET(self)),
             priv->valign);
       break;
+    case BASE_WIDGET_DIRECTION:
+      priv->dir = g_value_get_enum(value);
+      if(priv->dir != G_MAXINT)
+        base_widget_set_direction(GTK_WIDGET(self), priv->dir);
+      break;
     case BASE_WIDGET_DISABLE:
       priv->disabled = g_value_get_boolean(value);
       break;
@@ -992,7 +1009,7 @@ static void base_widget_map ( GtkWidget *self )
 
 static void base_widget_class_init ( BaseWidgetClass *kclass )
 {
-  GType tristate_enum, align_enum;
+  GType tristate_enum, align_enum, dir_enum;
   kclass->action_exec = base_widget_action_exec_impl;
   kclass->mirror = base_widget_mirror_impl;
 
@@ -1015,7 +1032,8 @@ static void base_widget_class_init ( BaseWidgetClass *kclass )
   GTK_WIDGET_CLASS(kclass)->map = base_widget_map;
 
   tristate_enum = g_enum_register_static("tristate", tristate_defs);
-  align_enum = g_enum_register_static("align", align_defs);
+  align_enum = g_enum_register_static("alignment", align_defs);
+  dir_enum = g_enum_register_static("dir", dir_defs);
   g_object_class_install_property(G_OBJECT_CLASS(kclass), BASE_WIDGET_STORE,
       g_param_spec_pointer("store", "store", "no_config", G_PARAM_READWRITE));
   g_object_class_install_property(G_OBJECT_CLASS(kclass), BASE_WIDGET_ID,
@@ -1068,6 +1086,9 @@ static void base_widget_class_init ( BaseWidgetClass *kclass )
   g_object_class_install_property(G_OBJECT_CLASS(kclass), BASE_WIDGET_VALIGN,
       g_param_spec_enum("valign", "vertical alignment", "sfwbar_config",
         align_enum, G_MAXINT, G_PARAM_READWRITE | G_PARAM_CONSTRUCT));
+  g_object_class_install_property(G_OBJECT_CLASS(kclass), BASE_WIDGET_DIRECTION,
+      g_param_spec_enum("direction", "widget direction", "sfwbar_config",
+        dir_enum, G_MAXINT, G_PARAM_READWRITE | G_PARAM_CONSTRUCT));
 
   base_widgets = g_ptr_array_new();
 }
@@ -1217,6 +1238,27 @@ GBytes *base_widget_get_action ( GtkWidget *self, gint n,
   }
 
   return NULL;
+}
+
+void base_widget_set_direction ( GtkWidget *self, gint dir )
+{
+  g_return_if_fail(IS_BASE_WIDGET(self));
+
+  if(BASE_WIDGET_GET_CLASS(self)->set_direction)
+    BASE_WIDGET_GET_CLASS(self)->set_direction(self, dir);
+}
+
+gint base_widget_get_direction ( GtkWidget *self )
+{
+  gint dir;
+
+  g_return_val_if_fail(IS_BASE_WIDGET(self), GTK_POS_RIGHT);
+
+  g_object_get(G_OBJECT(self), "direction", &dir, NULL);
+  if(dir == G_MAXINT)
+    gtk_widget_style_get(base_widget_get_child(self), "direction", &dir, NULL);
+
+  return dir;
 }
 
 gboolean base_widget_action_exec ( GtkWidget *self, gint slot,

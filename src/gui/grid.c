@@ -52,7 +52,7 @@ void grid_style_updated ( GtkWidget *grid, GtkWidget *self )
   g_return_if_fail(IS_GRID(self));
   priv = grid_get_instance_private(GRID(self));
   g_return_if_fail(GTK_IS_GRID(priv->grid));
-  gtk_widget_style_get(priv->grid, "direction", &dir, NULL);
+  dir = base_widget_get_direction(self);
   if(priv->dir == dir)
     return;
   priv->dir = dir;

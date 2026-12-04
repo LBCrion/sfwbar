@@ -258,7 +258,7 @@ GtkWidget *tray_item_new( sni_item_t *sni, GtkWidget *tray )
   priv->button = gtk_button_new();
   gtk_container_add(GTK_CONTAINER(self), priv->button);
   gtk_widget_set_name(priv->button, "tray_item");
-  gtk_widget_style_get(priv->button, "direction", &dir, NULL);
+  dir = base_widget_get_direction(self);
   box = gtk_grid_new();
   gtk_container_add(GTK_CONTAINER(priv->button), box);
   flow_item_dnd_enable(tray, self, priv->button);

@@ -55,8 +55,7 @@ static void taskbar_popup_dimensions_set ( GtkWidget *self )
     return;
 
   gdk_monitor_get_workarea(mon, &space);
-  gtk_widget_style_get(base_widget_get_child(priv->tgroup),
-      "direction", &dir, NULL);
+  dir = base_widget_get_direction(priv->tgroup);
   horizontal = (dir == GTK_POS_LEFT || dir == GTK_POS_RIGHT);
 
   homogeneous = horizontal?
@@ -197,7 +196,7 @@ static void taskbar_popup_decorate ( GtkWidget *parent, GParamSpec *spec,
       gtk_container_remove(GTK_CONTAINER(box), priv->icon);
       priv->icon = NULL;
     }
-    gtk_widget_style_get(priv->button, "direction", &dir, NULL);
+    dir = base_widget_get_direction(self);
     if(icons && !priv->icon)
     {
       priv->icon = scale_image_new();

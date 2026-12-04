@@ -23,8 +23,7 @@ static void switcher_item_style_updated ( GtkWidget *w, GtkWidget *self )
   g_return_if_fail(IS_SWITCHER_ITEM(self));
   priv = switcher_item_get_instance_private(SWITCHER_ITEM(self));
 
-  gtk_widget_style_get(base_widget_get_child(self), "direction", &dir, NULL);
-
+  dir = base_widget_get_direction(self);
   if(dir==priv->dir)
     return;
   priv->dir = dir;

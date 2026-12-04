@@ -302,7 +302,7 @@ static value_t lib_ui_gtkevent ( vm_t *vm, value_t p[], gint np )
   else if(!g_ascii_strcasecmp(value_get_string(p[0]), "y"))
     dir = GTK_POS_BOTTOM;
   else if(!g_ascii_strcasecmp(value_get_string(p[0]), "dir"))
-    gtk_widget_style_get(widget, "direction", &dir, NULL);
+    dir = base_widget_get_direction(widget);
   else
     return value_na;
 
