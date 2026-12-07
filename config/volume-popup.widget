@@ -137,8 +137,8 @@ Private {
     MenuItemClear(device_id)
     If interface = "sink"
       Config(ReplaceAll($XVolumeSinkMenuTmpl, "@SINK_NAME@", device_id,
-          "@SINK_DESC@", VolumeInfo("sink-description",
-            Replace(device_id, "'", "`"))))
+          "@SINK_DESC@", 
+          Replace(VolumeInfo("sink-description", device_id), "'", "`")))
   }
 
   Function XVolumeChannelRemove() {
