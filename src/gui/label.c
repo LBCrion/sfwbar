@@ -7,6 +7,12 @@
 
 G_DEFINE_TYPE_WITH_CODE (Label, label, BASE_WIDGET_TYPE, G_ADD_PRIVATE (Label))
 
+enum {
+  LABEL_ELLIPSIZE = 1,
+  LABEL_WRAP,
+  LABEL_ALIGN
+};
+
 static void label_update_value ( GtkWidget *self )
 {
   LabelPrivate *priv;
@@ -25,9 +31,74 @@ static void label_update_value ( GtkWidget *self )
     gtk_label_set_text(GTK_LABEL(priv->label), value_get_string(value));
 }
 
+static void label_get_property ( GObject *self, guint id, GValue *value,
+    GParamSpec *spec )
+{
+  LabelPrivate *priv;
+
+  priv = label_get_instance_private(LABEL(self));
+
+  switch(id)
+  {
+    case LABEL_ELLIPSIZE:
+      g_value_set_enum(value, priv->ellipsize);
+      break;
+    case LABEL_WRAP:
+      g_value_set_enum(value, priv->wrap);
+      break;
+    case LABEL_ALIGN:
+      g_value_set_double(value, priv->align);
+      break;
+    default:
+      G_OBJECT_WARN_INVALID_PROPERTY_ID(self, id, spec);
+  }
+}
+
+static void label_set_property ( GObject *self, guint id, const GValue *value,
+    GParamSpec *spec )
+{
+  LabelPrivate *priv;
+
+  priv = label_get_instance_private(LABEL(self));
+  switch(id)
+  {
+    case LABEL_ELLIPSIZE:
+      priv->ellipsize = g_value_get_enum(value);
+      if(priv->ellipsize != TRISTATE_UNINIT)
+        gtk_label_set_ellipsize(GTK_LABEL(priv->label), priv->ellipsize);
+      break;
+    case LABEL_WRAP:
+      priv->wrap = g_value_get_enum(value);
+      if(priv->wrap != TRISTATE_UNINIT)
+        gtk_label_set_line_wrap(GTK_LABEL(priv->label), priv->wrap);
+      break;
+    case LABEL_ALIGN:
+      priv->align = g_value_get_double(value);
+      if(priv->align >= 0)
+        gtk_label_set_xalign(GTK_LABEL(priv->label), priv->align);
+      break;
+    default:
+      G_OBJECT_WARN_INVALID_PROPERTY_ID(self, id, spec);
+  }
+}
+
 static void label_class_init ( LabelClass *kclass )
 {
   BASE_WIDGET_CLASS(kclass)->update_value = label_update_value;
+  G_OBJECT_CLASS(kclass)->get_property = label_get_property;
+  G_OBJECT_CLASS(kclass)->set_property = label_set_property;
+
+  g_object_class_install_property(G_OBJECT_CLASS(kclass), LABEL_ELLIPSIZE,
+      g_param_spec_enum("ellipsize", "ellipsize text", "sfwbar_config",
+        g_type_from_name("tristate"), TRISTATE_UNINIT,
+        G_PARAM_READWRITE | G_PARAM_CONSTRUCT));
+  g_object_class_install_property(G_OBJECT_CLASS(kclass), LABEL_WRAP,
+      g_param_spec_enum("wrap", "wrap text", "sfwbar_config",
+        g_type_from_name("tristate"), TRISTATE_UNINIT,
+        G_PARAM_READWRITE | G_PARAM_CONSTRUCT));
+  g_object_class_install_property(G_OBJECT_CLASS(kclass), LABEL_ALIGN,
+      g_param_spec_double("align", "text alignment", "sfwbar_config", -1, 1, -1,
+        G_PARAM_READWRITE | G_PARAM_CONSTRUCT));
 }
 
 static void label_init ( Label *self )

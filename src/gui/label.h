@@ -27,6 +27,8 @@ typedef struct _LabelPrivate LabelPrivate;
 struct _LabelPrivate
 {
   GtkWidget *label;
+  gint wrap, ellipsize;
+  gdouble align;
 };
 
 GType label_get_type ( void );

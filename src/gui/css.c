@@ -126,7 +126,12 @@ void css_custom_handle ( GtkWidget *widget )
     grid_style_updated(base_widget_get_child(widget), widget);
   if(GTK_IS_LABEL(widget))
   {
-    gtk_widget_style_get(widget, "align", &xalign, NULL);
+    if(parent && IS_BASE_WIDGET(parent))
+      g_object_get(G_OBJECT(parent), "align", &xalign, NULL);
+    else
+      xalign = -1;
+    if(xalign<0)
+      gtk_widget_style_get(widget, "align", &xalign, NULL);
     gtk_label_set_xalign(GTK_LABEL(widget), xalign);
     gtk_widget_style_get(widget, "ellipsize", &state, NULL);
     gtk_label_set_ellipsize(GTK_LABEL(widget),
@@ -215,6 +220,7 @@ void css_init ( gchar *cssname )
     {0, NULL, NULL}};
   gtk_widget_class_install_style_property( widget_class,
     g_param_spec_enum("halign","horizontal alignment","horizontal alignment",
+//      g_type_from_name("alignment"),
       g_enum_register_static ("halign",align_types),
       GTK_ALIGN_FILL, G_PARAM_READABLE));
   gtk_widget_class_install_style_property( widget_class,

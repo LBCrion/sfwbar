@@ -140,6 +140,8 @@ gboolean config_widget_set_property ( GScanner *scanner, gchar *prefix,
     g_value_set_int64(&value, config_assign_number(scanner, name));
   else if(G_IS_PARAM_SPEC_BOOLEAN(spec))
     g_value_set_boolean(&value, config_assign_boolean(scanner, FALSE, name));
+  else if(G_IS_PARAM_SPEC_DOUBLE(spec))
+    g_value_set_double(&value, config_assign_number(scanner, name));
   else if(G_IS_PARAM_SPEC_STRING(spec))
     g_value_take_string(&value, config_assign_string(scanner, name));
   else if(G_PARAM_SPEC_VALUE_TYPE(spec) == G_TYPE_PTR_ARRAY && *blurb=='b')
