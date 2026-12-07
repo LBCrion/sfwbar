@@ -470,8 +470,7 @@ static void pulse_state_cb ( pa_context *ctx, gpointer data )
     pa_context_subscribe(pctx, PA_SUBSCRIPTION_MASK_NULL, NULL, NULL);
     pa_context_set_subscribe_callback(pctx, NULL, NULL);
     pa_context_disconnect(ctx);
-    pa_context_unref(ctx);
-    module_interface_deactivate(&sfwbar_interface);
+    g_clear_pointer(&pctx, pa_context_unref);
     trigger_emit("volume");
   }
   else if(state == PA_CONTEXT_READY)
@@ -484,15 +483,15 @@ static void pulse_state_cb ( pa_context *ctx, gpointer data )
 
 static gboolean pulse_connect_try ( void *data )
 {
-  if(sfwbar_interface.active)
-    return TRUE;
+  if(pctx)
+    return G_SOURCE_CONTINUE;
 
   g_debug("pulse: connecting");
   pctx = pa_context_new(papi, "sfwbar");
   pa_context_set_state_callback(pctx, pulse_state_cb, NULL);
   pa_context_connect(pctx, NULL, PA_CONTEXT_NOFLAGS, NULL);
 
-  return FALSE;
+  return G_SOURCE_REMOVE;
 }
 
 static gint pulse_volume_get ( pulse_info *info, gint cidx )
@@ -663,16 +662,16 @@ static void pulse_deactivate ( void )
 
   g_debug("pulse: deactivating");
 
+  vm_func_remove("volume", pulse_volume_func);
+  vm_func_remove("volumeinfo", pulse_volume_func);
+  vm_func_remove("volumectl", pulse_volume_ctl_action);
+
   for(i=0; i<3; i++)
   {
     while(pulse_interfaces[i].list)
       pulse_remove_device(&pulse_interfaces[i],
           ((pulse_info *)pulse_interfaces[i].list->data)->idx);
   }
-
-  vm_func_remove("volume", pulse_volume_func);
-  vm_func_remove("volumeinfo", pulse_volume_func);
-  vm_func_remove("volumectl", pulse_volume_ctl_action);
 }
 
 gboolean sfwbar_module_init ( void )
@@ -681,7 +680,7 @@ gboolean sfwbar_module_init ( void )
 
   ploop = pa_glib_mainloop_new(g_main_context_get_thread_default());
   papi = pa_glib_mainloop_get_api(ploop);
-  module_timeout_add(1000, (GSourceFunc )pulse_connect_try, NULL);
+  module_timeout_add(1000, (GSourceFunc)pulse_connect_try, NULL);
 
   return TRUE;
 }

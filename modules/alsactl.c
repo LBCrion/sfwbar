@@ -246,8 +246,6 @@ static alsa_source_t *alsa_source_subscribe ( gchar *name )
       sizeof(alsa_source_t));
   src->name = name;
 
-  if(!sfwbar_interface.active)
-    alsa_source_bail(src);
   if(snd_mixer_open(&src->mixer, 0) < 0)
     alsa_source_bail(src);
   if(snd_mixer_attach(src->mixer, name) < 0)
@@ -543,13 +541,12 @@ void alsa_deactivate ( void )
 
   size = g_hash_table_size(alsa_sources);
   g_debug("alsactl: deactivating (%d sources)", size);
-  g_hash_table_remove_all(alsa_sources);
-  g_clear_pointer(&playback_api.default_name, g_free);
-  g_clear_pointer(&capture_api.default_name, g_free);
   vm_func_remove("volume", alsa_func_volume);
   vm_func_remove("volumeinfo", alsa_func_volume);
   vm_func_remove("volumectl", alsa_action_volumectl);
-  sfwbar_interface.active = FALSE;
+  g_hash_table_remove_all(alsa_sources);
+  g_clear_pointer(&playback_api.default_name, g_free);
+  g_clear_pointer(&capture_api.default_name, g_free);
 }
 
 gboolean sfwbar_module_init ( void )
