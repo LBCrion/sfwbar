@@ -215,7 +215,7 @@ value_t vm_function_user ( vm_t *vm, vm_function_t *func, guint8 np )
   if(func->arity != np)
   {
     g_warning("invalid number of parameters in function '%s', expected %d",
-        func->name, func->arity);
+        g_quark_to_string(func->quark), func->arity);
     return value_na;
   }
 
@@ -250,7 +250,8 @@ static gboolean vm_function ( vm_t *vm )
   vm_func_copy(&func, fptr);
   if(np>vm->stack->len)
   {
-    g_warning("vm: not enough parameters in call to '%s'", func.name);
+    g_warning("vm: not enough parameters in call to '%s'",
+        g_quark_to_string(func.quark));
     return FALSE;
   }
 

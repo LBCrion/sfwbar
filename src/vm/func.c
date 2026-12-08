@@ -13,26 +13,27 @@ void vm_func_init ( void )
 {
   if(vm_func_table)
     return;
-  vm_func_table = g_hash_table_new((GHashFunc)str_nhash,
-      (GEqualFunc)str_nequal);
+  vm_func_table = g_hash_table_new((GHashFunc)g_direct_hash,
+      (GEqualFunc)g_direct_equal);
 }
 
 vm_function_t *vm_func_lookup ( gchar *name )
 {
   vm_function_t *func;
+  GQuark quark = str_lower_quark(name, -1);
 
   g_mutex_lock(&func_mutex);
-  func = (vm_function_t *)g_hash_table_lookup(vm_func_table, name);
+  func = (vm_function_t *)g_hash_table_lookup(vm_func_table,
+      GSIZE_TO_POINTER(quark));
   g_mutex_unlock(&func_mutex);
 
   if(func)
     return func;
 
   func = g_malloc0(sizeof(vm_function_t));
-  func->name = g_strdup(name);
-  func->quark = str_lower_quark(name, -1);
+  func->quark = quark;
   g_mutex_lock(&func_mutex);
-  g_hash_table_insert(vm_func_table, func->name, func);
+  g_hash_table_insert(vm_func_table, GSIZE_TO_POINTER(quark), func);
   g_mutex_unlock(&func_mutex);
 
   return func;

@@ -72,7 +72,6 @@ typedef value_t (*vm_func_t)(vm_t *vm, value_t params[], gint np);
 
 typedef struct {
   gint seq;
-  gchar *name;
   GQuark quark;
   guint8 flags;
   guint8 arity;

@@ -562,7 +562,7 @@ static gboolean parser_action_parse ( GScanner *scanner, GByteArray *code )
   }
 
   config_check_and_consume(scanner, ';');
-  if(!g_strcmp0(ptr->name, "function") && np==1)
+  if(!g_strcmp0(g_quark_to_string(ptr->quark), "function") && np==1)
     ptr = vm_func_lookup("call");
   parser_emit_function(code, ptr, np);
 
