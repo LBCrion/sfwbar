@@ -82,9 +82,22 @@ static void label_set_property ( GObject *self, guint id, const GValue *value,
   }
 }
 
+static void label_mirror ( GtkWidget *dest, GtkWidget *src )
+{
+  BASE_WIDGET_CLASS(label_parent_class)->mirror(dest, src);
+
+  g_object_bind_property(G_OBJECT(src), "align",
+      G_OBJECT(dest), "align", G_BINDING_SYNC_CREATE);
+  g_object_bind_property(G_OBJECT(src), "wrap",
+      G_OBJECT(dest), "wrap", G_BINDING_SYNC_CREATE);
+  g_object_bind_property(G_OBJECT(src), "ellipsize",
+      G_OBJECT(dest), "ellipsize", G_BINDING_SYNC_CREATE);
+}
+
 static void label_class_init ( LabelClass *kclass )
 {
   BASE_WIDGET_CLASS(kclass)->update_value = label_update_value;
+  BASE_WIDGET_CLASS(kclass)->mirror = label_mirror;
   G_OBJECT_CLASS(kclass)->get_property = label_get_property;
   G_OBJECT_CLASS(kclass)->set_property = label_set_property;
 
