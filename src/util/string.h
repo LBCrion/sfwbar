@@ -10,6 +10,7 @@ gint64 str_ascii_toll ( const gchar *str, gchar **end, guint base );
 guint64 str_ascii_toull ( const gchar *str, gchar **end, guint base );
 gboolean str_nequal ( gchar *str1, gchar *str2 );
 void str_assign ( gchar **old, gchar *new );
+GQuark str_lower_quark ( const gchar *str, gsize len );
 gchar *str_replace ( gchar *str, gchar *old, gchar *new );
 gchar *str_escape ( gchar *string );
 void *ptr_pass ( void *ptr );

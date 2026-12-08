@@ -10,16 +10,13 @@
 vm_var_t *vm_var_new ( gchar *name )
 {
   vm_var_t *var;
-  gchar *lower;
   
   g_return_val_if_fail(name, NULL);
 
   var = g_malloc0(sizeof(vm_var_t));
   g_mutex_init(&var->mutex);
   var->value = value_na;
-  lower = g_ascii_strdown(name, -1);
-  var->quark = g_quark_from_string(lower);
-  g_free(lower);
+  var->quark = str_lower_quark(name, -1);
 
   return var;
 }
@@ -123,15 +120,9 @@ vm_var_t *vm_store_lookup ( vm_store_t *store, GQuark id )
 
 vm_var_t *vm_store_lookup_string ( vm_store_t *store, gchar *string )
 {
-  gchar *lower;
-  GQuark quark;
-
   g_return_val_if_fail(store && string, NULL);
-  lower = g_ascii_strdown(string, -1);
-  quark = g_quark_from_string(lower);
-  g_free(lower);
 
-  return vm_store_lookup(store, quark);
+  return vm_store_lookup(store, str_lower_quark(string, -1));
 }
 
 void vm_store_insert ( vm_store_t *store, vm_var_t *var )

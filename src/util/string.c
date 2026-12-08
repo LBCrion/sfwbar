@@ -43,6 +43,18 @@ guint64 str_ascii_toull ( const gchar *str, gchar **end, guint base )
   return 0;
 }
 
+GQuark str_lower_quark ( const gchar *str, gsize len )
+{
+  gchar *lower;
+  GQuark quark;
+
+  lower = g_ascii_strdown(str, len);
+  quark = g_quark_from_string(lower);
+  g_free(lower);
+
+  return quark;
+}
+
 gchar *str_replace ( gchar *str, gchar *old, gchar *new )
 {
   gssize olen, nlen;

@@ -478,7 +478,7 @@ void scanner_invalidate ( void )
 GQuark scanner_parse_identifier ( const gchar *id, guint8 *dtype )
 {
   const gchar *ptr;
-  gchar *lower, type;
+  gchar type;
   GQuark quark;
 
   if(!id)
@@ -489,13 +489,7 @@ GQuark scanner_parse_identifier ( const gchar *id, guint8 *dtype )
   if(*id=='$')
     id = id + sizeof(gchar);
 
-  if( (ptr = strchr(id, '.')) )
-    lower = g_ascii_strdown(id, ptr-id);
-  else
-    lower = g_ascii_strdown(id, -1);
-
-  quark = g_quark_from_string(lower);
-  g_free(lower);
+  quark = str_lower_quark(id, (ptr = strchr(id, '.'))? (ptr-id) : -1);
 
   if(dtype && ptr && (type != SCANNER_TYPE_STR))
   {
