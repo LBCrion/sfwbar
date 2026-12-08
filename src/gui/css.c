@@ -61,7 +61,7 @@ void css_file_load ( gchar *name )
 
 void css_custom_handle ( GtkWidget *widget )
 {
-  GtkWidget *parent;
+  GtkWidget *parent = NULL;
   background_effect_t effect;
   gboolean state, change = FALSE;
   gdouble xalign;
