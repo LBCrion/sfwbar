@@ -615,6 +615,12 @@ static void base_widget_mirror_impl ( GtkWidget *dest, GtkWidget *src )
       G_OBJECT(dest), "hexpand", G_BINDING_SYNC_CREATE);
   g_object_bind_property(G_OBJECT(src), "vexpand",
       G_OBJECT(dest), "vexpand", G_BINDING_SYNC_CREATE);
+  g_object_bind_property(G_OBJECT(src), "halign",
+      G_OBJECT(dest), "halign", G_BINDING_SYNC_CREATE);
+  g_object_bind_property(G_OBJECT(src), "valign",
+      G_OBJECT(dest), "valign", G_BINDING_SYNC_CREATE);
+  g_object_bind_property(G_OBJECT(src), "direction",
+      G_OBJECT(dest), "direction", G_BINDING_SYNC_CREATE);
   g_object_bind_property(G_OBJECT(src), "value",
       G_OBJECT(dest), "value", G_BINDING_SYNC_CREATE);
   g_object_bind_property(G_OBJECT(src), "style",
