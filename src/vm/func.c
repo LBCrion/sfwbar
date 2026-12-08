@@ -20,6 +20,7 @@ void vm_func_init ( void )
 vm_function_t *vm_func_lookup ( gchar *name )
 {
   vm_function_t *func;
+  gchar *lower;
 
   g_mutex_lock(&func_mutex);
   func = (vm_function_t *)g_hash_table_lookup(vm_func_table, name);
@@ -30,6 +31,9 @@ vm_function_t *vm_func_lookup ( gchar *name )
 
   func = g_malloc0(sizeof(vm_function_t));
   func->name = g_strdup(name);
+  lower = g_ascii_strdown(name, -1);
+  func->quark = g_quark_from_string(lower);
+  g_free(lower);
   g_mutex_lock(&func_mutex);
   g_hash_table_insert(vm_func_table, func->name, func);
   g_mutex_unlock(&func_mutex);
@@ -54,7 +58,7 @@ void vm_func_add_full ( gchar *name, vm_func_t func, gboolean det,
   func_o->flags |= (safe? VM_FUNC_THREADSAFE : 0);
   g_atomic_int_inc(&func_o->seq);
   g_mutex_unlock(&func_mutex);
-  expr_dep_trigger(g_quark_from_string(name));
+  expr_dep_trigger(func_o->quark);
   g_debug("function: registered '%s'", name);
 }
 

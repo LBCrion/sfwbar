@@ -262,7 +262,7 @@ static gboolean vm_function ( vm_t *vm )
   else
     result = value_na;
 
-  expr_dep_add(g_quark_from_string(func.name), vm->expr);
+  expr_dep_add(func.quark, vm->expr);
   if(np>1 && vm->pstack->len+1>np)
     g_ptr_array_remove_range(vm->pstack, vm->pstack->len-np+1, np-1);
   else if(!np)
