@@ -35,6 +35,8 @@ enum {
   BASE_WIDGET_VALIGN,
   BASE_WIDGET_HALIGN,
   BASE_WIDGET_DIRECTION,
+  BASE_WIDGET_WANCHOR,
+  BASE_WIDGET_MANCHOR,
   BASE_WIDGET_DISABLE,
 };
 
@@ -60,6 +62,20 @@ static GEnumValue dir_defs [] = {
   {GTK_POS_LEFT, "left", "left"},
   {GTK_POS_RIGHT, "right", "right"},
   {G_MAXINT, "unset", "unset"},
+  {0, NULL, NULL}};
+
+static GEnumValue anchor_defs [] = {
+  {GDK_GRAVITY_NORTH_WEST,"Northwest","Northwest"},
+  {GDK_GRAVITY_NORTH,"North","North"},
+  {GDK_GRAVITY_NORTH_EAST,"Northeast","Northeast"},
+  {GDK_GRAVITY_WEST,"West","West"},
+  {GDK_GRAVITY_CENTER,"Center","Center"},
+  {GDK_GRAVITY_EAST,"East","East"},
+  {GDK_GRAVITY_SOUTH_WEST,"Southwest","Southwest"},
+  {GDK_GRAVITY_SOUTH,"South","South"},
+  {GDK_GRAVITY_SOUTH_EAST,"Southeast","Southeast"},
+  {GDK_GRAVITY_STATIC,"Static","Static"},
+  {0, "Default", "Default"},
   {0, NULL, NULL}};
 
 static GList *widgets_scan, *widgets_add, *widgets_remove;
@@ -625,6 +641,10 @@ static void base_widget_mirror_impl ( GtkWidget *dest, GtkWidget *src )
       G_OBJECT(dest), "value", G_BINDING_SYNC_CREATE);
   g_object_bind_property(G_OBJECT(src), "style",
       G_OBJECT(dest), "style", G_BINDING_SYNC_CREATE);
+  g_object_bind_property(G_OBJECT(src), "widget-anchor",
+      G_OBJECT(dest), "widget-anchor", G_BINDING_SYNC_CREATE);
+  g_object_bind_property(G_OBJECT(src), "window-anchor",
+      G_OBJECT(dest), "window-anchor", G_BINDING_SYNC_CREATE);
 }
 
 static gboolean base_widget_tooltip_query_trigger ( gpointer self )
@@ -833,6 +853,12 @@ static void base_widget_get_property ( GObject *self, guint id, GValue *value,
     case BASE_WIDGET_DISABLE:
       g_value_set_boolean(value, priv->disabled);
       break;
+    case BASE_WIDGET_WANCHOR:
+      g_value_set_enum(value, priv->wanchor);
+      break;
+    case BASE_WIDGET_MANCHOR:
+      g_value_set_enum(value, priv->manchor);
+      break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID(self, id, spec);
   }
@@ -990,6 +1016,12 @@ static void base_widget_set_property ( GObject *self, guint id,
     case BASE_WIDGET_DISABLE:
       priv->disabled = g_value_get_boolean(value);
       break;
+    case BASE_WIDGET_WANCHOR:
+      priv->wanchor = g_value_get_enum(value);
+      break;
+    case BASE_WIDGET_MANCHOR:
+      priv->manchor = g_value_get_enum(value);
+      break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID(self, id, spec);
   }
@@ -1015,7 +1047,7 @@ static void base_widget_map ( GtkWidget *self )
 
 static void base_widget_class_init ( BaseWidgetClass *kclass )
 {
-  GType tristate_enum, align_enum, dir_enum;
+  GType tristate_enum, align_enum, dir_enum, anchor_enum;
   kclass->action_exec = base_widget_action_exec_impl;
   kclass->mirror = base_widget_mirror_impl;
 
@@ -1039,6 +1071,8 @@ static void base_widget_class_init ( BaseWidgetClass *kclass )
 
   tristate_enum = g_enum_register_static("tristate", tristate_defs);
   align_enum = g_enum_register_static("alignment", align_defs);
+  anchor_enum = g_enum_register_static("anchor", anchor_defs);
+
   dir_enum = g_enum_register_static("dir", dir_defs);
   g_object_class_install_property(G_OBJECT_CLASS(kclass), BASE_WIDGET_STORE,
       g_param_spec_pointer("store", "store", "no_config", G_PARAM_READWRITE));
@@ -1095,6 +1129,12 @@ static void base_widget_class_init ( BaseWidgetClass *kclass )
   g_object_class_install_property(G_OBJECT_CLASS(kclass), BASE_WIDGET_DIRECTION,
       g_param_spec_enum("direction", "widget direction", "sfwbar_config",
         dir_enum, G_MAXINT, G_PARAM_READWRITE | G_PARAM_CONSTRUCT));
+  g_object_class_install_property(G_OBJECT_CLASS(kclass), BASE_WIDGET_WANCHOR,
+      g_param_spec_enum("widget-anchor", "widget anchor", "sfwbar_config",
+        anchor_enum, 0, G_PARAM_READWRITE | G_PARAM_CONSTRUCT));
+  g_object_class_install_property(G_OBJECT_CLASS(kclass), BASE_WIDGET_MANCHOR,
+      g_param_spec_enum("window-anchor", "window anchor", "sfwbar_config",
+        anchor_enum, 0, G_PARAM_READWRITE | G_PARAM_CONSTRUCT));
 
   base_widgets = g_ptr_array_new();
 }
@@ -1144,6 +1184,25 @@ GtkWidget *base_widget_get_child ( GtkWidget *self )
     child = gtk_bin_get_child(GTK_BIN(child));
 
   return child;
+}
+
+GtkWidget *base_widget_from_child ( GtkWidget *widget )
+{
+  GtkWidget *parent;
+
+  if(!widget)
+    return NULL;
+
+  if(IS_BASE_WIDGET(widget))
+    return widget;
+
+  if(!(parent = gtk_widget_get_parent(widget)))
+    return NULL;
+
+  while(parent && (GTK_IS_VIEWPORT(parent) || GTK_IS_SCROLLED_WINDOW(parent)))
+    parent = gtk_widget_get_parent(parent);
+
+  return IS_BASE_WIDGET(parent)? parent : NULL;
 }
 
 GtkWidget *base_widget_get_parent ( GtkWidget *self )

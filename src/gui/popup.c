@@ -42,9 +42,16 @@ static void popup_window_class_init ( PopupWindowClass *class )
 void popup_get_gravity ( GtkWidget *widget, GdkGravity *wanchor,
     GdkGravity *manchor )
 {
-  
-  gtk_widget_style_get(widget, "widget-anchor", wanchor, NULL);
-  gtk_widget_style_get(widget, "window-anchor", manchor, NULL);
+  GtkWidget *base;
+
+  base = base_widget_from_child(widget);
+
+  g_object_get(G_OBJECT(base), "widget-anchor", wanchor,
+      "window-anchor", manchor, NULL);
+  if(!wanchor)
+    gtk_widget_style_get(widget, "widget-anchor", wanchor, NULL);
+  if(!manchor)
+    gtk_widget_style_get(widget, "window-anchor", manchor, NULL);
 
   switch(bar_get_toplevel_dir(widget))
   {

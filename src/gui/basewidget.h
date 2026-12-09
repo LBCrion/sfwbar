@@ -69,6 +69,7 @@ struct _BaseWidgetPrivate
   vm_store_t *store, *pstore;
   tristate_t hexpand, vexpand;
   gint halign, valign, direction;
+  GdkGravity wanchor, manchor;
 };
 
 typedef struct _base_widget_attachment {
@@ -103,7 +104,8 @@ GList *base_widget_get_mirror_children ( GtkWidget *self );
 GtkWidget *base_widget_get_mirror_parent ( GtkWidget *self );
 gchar *base_widget_get_id ( GtkWidget *self );
 GtkWidget *base_widget_get_child ( GtkWidget *self );
-GtkWidget *base_widget_get_parent ( GtkWidget *self );
+GtkWidget *base_widget_from_child ( GtkWidget *widget );
+GtkWidget *base_widget_get_parent ( GtkWidget *widget );
 value_t base_widget_get_value ( GtkWidget *self );
 GBytes *base_widget_get_action ( GtkWidget *self, gint, GdkModifierType );
 gpointer base_widget_scanner_thread ( GMainContext *gmc );

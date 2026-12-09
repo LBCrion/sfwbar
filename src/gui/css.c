@@ -68,6 +68,7 @@ void css_custom_handle ( GtkWidget *widget )
   GtkAlign align;
   guint x;
 
+  parent = base_widget_from_child(widget);
   gtk_widget_style_get(widget, "visible", &state, NULL);
   if(state)
     gtk_widget_show(widget);
@@ -80,10 +81,7 @@ void css_custom_handle ( GtkWidget *widget )
   if(!GTK_IS_VIEWPORT(widget) && !GTK_IS_SCROLLED_WINDOW(widget) &&
       !GTK_IS_EVENT_BOX(widget))
   {
-    parent = gtk_widget_get_parent(widget);
-    while(GTK_IS_VIEWPORT(parent) || GTK_IS_SCROLLED_WINDOW(parent))
-      parent = gtk_widget_get_parent(parent);
-    if(parent && IS_BASE_WIDGET(parent))
+    if(parent)
       g_object_get(G_OBJECT(parent), "hexpand", &state, NULL);
     else
       state = TRISTATE_UNINIT;
@@ -93,7 +91,7 @@ void css_custom_handle ( GtkWidget *widget )
       change |= (state != gtk_widget_get_hexpand(widget));
       gtk_widget_set_hexpand(widget, state);
     }
-    if(parent && IS_BASE_WIDGET(parent))
+    if(parent)
       g_object_get(G_OBJECT(parent), "vexpand", &state, NULL);
     else
       state = TRISTATE_UNINIT;
@@ -114,7 +112,7 @@ void css_custom_handle ( GtkWidget *widget )
     if(align == G_MAXINT)
       gtk_widget_style_get(widget, "valign", &align, NULL);
     gtk_widget_set_valign(widget, align);
-    if(parent && IS_BASE_WIDGET(parent))
+    if(parent)
       g_object_get(G_OBJECT(parent), "halign", &align, NULL);
     else
       align = G_MAXINT;
@@ -126,7 +124,7 @@ void css_custom_handle ( GtkWidget *widget )
     grid_style_updated(base_widget_get_child(widget), widget);
   if(GTK_IS_LABEL(widget))
   {
-    if(parent && IS_BASE_WIDGET(parent))
+    if(parent)
       g_object_get(G_OBJECT(parent), "align", &xalign, NULL);
     else
       xalign = -1;
