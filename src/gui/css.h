@@ -17,4 +17,13 @@ void css_provider_add ( gchar *css );
 void widget_set_css ( GtkWidget *, gpointer );
 void widget_parse_css ( GtkWidget *widget, gchar *css );
 
+#define CSS_PROP_FALLBACK(widget, parent, prop, var, tval ) { \
+    if(parent) \
+      g_object_get(G_OBJECT(parent), prop, &var, NULL); \
+    else \
+      var = tval; \
+    if(var == tval) \
+      gtk_widget_style_get(widget, prop, &var, NULL); \
+}
+
 #endif
