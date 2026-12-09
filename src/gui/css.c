@@ -66,7 +66,6 @@ void css_custom_handle ( GtkWidget *widget )
   gboolean state, change = FALSE;
   gdouble xalign;
   GtkAlign align;
-  guint x;
 
   parent = base_widget_from_child(widget);
   gtk_widget_style_get(widget, "visible", &state, NULL);
@@ -81,69 +80,39 @@ void css_custom_handle ( GtkWidget *widget )
   if(!GTK_IS_VIEWPORT(widget) && !GTK_IS_SCROLLED_WINDOW(widget) &&
       !GTK_IS_EVENT_BOX(widget))
   {
-    if(parent)
-      g_object_get(G_OBJECT(parent), "hexpand", &state, NULL);
-    else
-      state = TRISTATE_UNINIT;
-    if(state == TRISTATE_UNINIT)
-    {
-      gtk_widget_style_get(widget, "hexpand", &state, NULL);
-      change |= (state != gtk_widget_get_hexpand(widget));
-      gtk_widget_set_hexpand(widget, state);
-    }
-    if(parent)
-      g_object_get(G_OBJECT(parent), "vexpand", &state, NULL);
-    else
-      state = TRISTATE_UNINIT;
-    if(state == TRISTATE_UNINIT)
-    {
-      gtk_widget_style_get(widget, "vexpand", &state, NULL);
-      change |= (state != gtk_widget_get_vexpand(widget));
-      gtk_widget_set_vexpand(widget, state);
-    }
-    if(change && gtk_widget_get_ancestor(widget, GTK_TYPE_GRID))
-      gtk_widget_queue_allocate(gtk_widget_get_ancestor(widget, GTK_TYPE_GRID));
     gtk_widget_style_get(widget, "background-effect", &effect, NULL);
     background_effect_set(widget, effect);
-    if(parent && IS_BASE_WIDGET(parent))
-      g_object_get(G_OBJECT(parent), "valign", &align, NULL);
-    else
-      align = G_MAXINT;
-    if(align == G_MAXINT)
-      gtk_widget_style_get(widget, "valign", &align, NULL);
+
+    CSS_PROP_FALLBACK(widget, parent, "hexpand", state, TRISTATE_UNINIT);
+    change |= (state != gtk_widget_get_hexpand(widget));
+    gtk_widget_set_hexpand(widget, state);
+
+    CSS_PROP_FALLBACK(widget, parent, "vexpand", state, TRISTATE_UNINIT);
+    change |= (state != gtk_widget_get_vexpand(widget));
+    gtk_widget_set_vexpand(widget, state);
+
+    if(change && gtk_widget_get_ancestor(widget, GTK_TYPE_GRID))
+      gtk_widget_queue_allocate(gtk_widget_get_ancestor(widget, GTK_TYPE_GRID));
+
+    CSS_PROP_FALLBACK(widget, parent, "valign", align, G_MAXINT);
     gtk_widget_set_valign(widget, align);
-    if(parent)
-      g_object_get(G_OBJECT(parent), "halign", &align, NULL);
-    else
-      align = G_MAXINT;
-    if(align == G_MAXINT)
-      gtk_widget_style_get(widget, "halign", &align, NULL);
+
+    CSS_PROP_FALLBACK(widget, parent, "halign", align, G_MAXINT);
     gtk_widget_set_halign(widget, align);
   }
   if(IS_GRID(widget))
     grid_style_updated(base_widget_get_child(widget), widget);
   if(GTK_IS_LABEL(widget))
   {
-    if(parent)
-      g_object_get(G_OBJECT(parent), "align", &xalign, NULL);
-    else
-      xalign = -1;
-    if(xalign<0)
-      gtk_widget_style_get(widget, "align", &xalign, NULL);
+    CSS_PROP_FALLBACK(widget, parent, "align", xalign, -1);
     gtk_label_set_xalign(GTK_LABEL(widget), xalign);
-    gtk_widget_style_get(widget, "ellipsize", &state, NULL);
-    gtk_label_set_ellipsize(GTK_LABEL(widget),
-        state?PANGO_ELLIPSIZE_END:PANGO_ELLIPSIZE_NONE);
 
-    gtk_widget_style_get(widget, "wrap", &state, NULL);
+    CSS_PROP_FALLBACK(widget, parent, "ellipsize", state, TRISTATE_UNINIT);
+    gtk_label_set_ellipsize(GTK_LABEL(widget),
+        state? PANGO_ELLIPSIZE_END : PANGO_ELLIPSIZE_NONE);
+
+    CSS_PROP_FALLBACK(widget, parent, "wrap", state, TRISTATE_UNINIT);
     gtk_label_set_line_wrap(GTK_LABEL(widget), state);
-  }
-  if(IS_BASE_WIDGET(widget))
-  {
-    gtk_widget_style_get(base_widget_get_child(widget), "max-width", &x, NULL);
-    base_widget_set_max_width(widget, x);
-    gtk_widget_style_get(base_widget_get_child(widget), "max-height", &x,NULL);
-    base_widget_set_max_height(widget, x);
   }
 }
 
@@ -161,7 +130,7 @@ void css_init ( gchar *cssname )
   background_effect_init();
   gtk_widget_class_install_style_property(widget_class,
     g_param_spec_double("align","text alignment","text alignment",
-      0.0,1.0,0.5, G_PARAM_READABLE));
+      0.0, 1.0, 0.5, G_PARAM_READABLE));
   gtk_widget_class_install_style_property(widget_class,
     g_param_spec_boolean("ellipsize","ellipsize text","ellipsize text",
       TRUE, G_PARAM_READABLE));

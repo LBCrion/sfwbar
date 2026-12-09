@@ -37,6 +37,8 @@ enum {
   BASE_WIDGET_DIRECTION,
   BASE_WIDGET_WANCHOR,
   BASE_WIDGET_MANCHOR,
+  BASE_WIDGET_MAXWIDTH,
+  BASE_WIDGET_MAXHEIGHT,
   BASE_WIDGET_DISABLE,
 };
 
@@ -288,29 +290,29 @@ static void base_widget_destroy ( GtkWidget *self )
 
 static void base_widget_size_allocate ( GtkWidget *self, GtkAllocation *alloc )
 {
-  BaseWidgetPrivate *priv;
-  gint m, n;
+  gint m, n, maxw, maxh;
 
   g_return_if_fail(IS_BASE_WIDGET(self));
-  priv = base_widget_get_instance_private(BASE_WIDGET(self));
 
-  if(priv->maxw)
+  CSS_PROP_FALLBACK(base_widget_get_child(self), self, "max-width", maxw, 0);
+  CSS_PROP_FALLBACK(base_widget_get_child(self), self, "max-height", maxh, 0);
+  if(maxw)
   {
     gtk_widget_get_preferred_width(base_widget_get_child(self), &m, &n);
-    alloc->width = MAX(m, MIN(priv->maxw, alloc->width));
+    alloc->width = MAX(m, MIN(maxw, alloc->width));
   }
-  if(priv->maxh)
+  if(maxh)
   {
     gtk_widget_get_preferred_height(base_widget_get_child(self), &m, &n);
-    alloc->height = MAX(m, MIN(priv->maxh, alloc->height));
+    alloc->height = MAX(m, MIN(maxh, alloc->height));
   }
   GTK_WIDGET_CLASS(base_widget_parent_class)->size_allocate(self, alloc);
 }
 
 static void base_widget_get_pref_width ( GtkWidget *self, gint *m, gint *n )
 {
-  BaseWidgetPrivate *priv;
   GtkWidget *child;
+  gint maxw;
 
   *m = 0;
   *n = 0;
@@ -319,17 +321,17 @@ static void base_widget_get_pref_width ( GtkWidget *self, gint *m, gint *n )
   child = base_widget_get_child(self);
   if(child && gtk_widget_get_visible(child))
   {
-    priv = base_widget_get_instance_private(BASE_WIDGET(self));
     gtk_widget_get_preferred_width(child, m, n);
-    if(priv->maxw)
-      *n = MAX(*m, MIN(*n, priv->maxw));
+    CSS_PROP_FALLBACK(child, self, "max-width", maxw, 0);
+    if(maxw)
+      *n = MAX(*m, MIN(*n, maxw));
   }
 }
 
 static void base_widget_get_pref_height ( GtkWidget *self, gint *m, gint *n )
 {
-  BaseWidgetPrivate *priv;
   GtkWidget *child;
+  gint maxh;
 
   *m = 0;
   *n = 0;
@@ -338,10 +340,10 @@ static void base_widget_get_pref_height ( GtkWidget *self, gint *m, gint *n )
   child = base_widget_get_child(self);
   if(child && gtk_widget_get_visible(child))
   {
-    priv = base_widget_get_instance_private(BASE_WIDGET(self));
     gtk_widget_get_preferred_height(child, m, n);
-    if(priv->maxh)
-      *n = MAX(*m, MIN(*n, priv->maxh));
+    CSS_PROP_FALLBACK(child, self, "max-height", maxh, 0);
+    if(maxh)
+      *n = MAX(*m, MIN(*n, maxh));
   }
 }
 
@@ -645,6 +647,10 @@ static void base_widget_mirror_impl ( GtkWidget *dest, GtkWidget *src )
       G_OBJECT(dest), "widget-anchor", G_BINDING_SYNC_CREATE);
   g_object_bind_property(G_OBJECT(src), "window-anchor",
       G_OBJECT(dest), "window-anchor", G_BINDING_SYNC_CREATE);
+  g_object_bind_property(G_OBJECT(src), "max-width",
+      G_OBJECT(dest), "max-width", G_BINDING_SYNC_CREATE);
+  g_object_bind_property(G_OBJECT(src), "max-height",
+      G_OBJECT(dest), "max-height", G_BINDING_SYNC_CREATE);
 }
 
 static gboolean base_widget_tooltip_query_trigger ( gpointer self )
@@ -859,6 +865,12 @@ static void base_widget_get_property ( GObject *self, guint id, GValue *value,
     case BASE_WIDGET_MANCHOR:
       g_value_set_enum(value, priv->manchor);
       break;
+    case BASE_WIDGET_MAXWIDTH:
+      g_value_set_int(value, priv->maxw);
+      break;
+    case BASE_WIDGET_MAXHEIGHT:
+      g_value_set_int(value, priv->maxh);
+      break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID(self, id, spec);
   }
@@ -1022,6 +1034,12 @@ static void base_widget_set_property ( GObject *self, guint id,
     case BASE_WIDGET_MANCHOR:
       priv->manchor = g_value_get_enum(value);
       break;
+    case BASE_WIDGET_MAXWIDTH:
+      priv->maxw = g_value_get_int(value);
+      break;
+    case BASE_WIDGET_MAXHEIGHT:
+      priv->maxh = g_value_get_int(value);
+      break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID(self, id, spec);
   }
@@ -1135,6 +1153,12 @@ static void base_widget_class_init ( BaseWidgetClass *kclass )
   g_object_class_install_property(G_OBJECT_CLASS(kclass), BASE_WIDGET_MANCHOR,
       g_param_spec_enum("window-anchor", "window anchor", "sfwbar_config",
         anchor_enum, 0, G_PARAM_READWRITE | G_PARAM_CONSTRUCT));
+  g_object_class_install_property(G_OBJECT_CLASS(kclass), BASE_WIDGET_MAXWIDTH,
+      g_param_spec_int("max-width", "maximum width", "sfwbar_config",
+        0, INT_MAX, 0, G_PARAM_READWRITE));
+  g_object_class_install_property(G_OBJECT_CLASS(kclass), BASE_WIDGET_MAXHEIGHT,
+      g_param_spec_int("max-height", "maximum height", "sfwbar_config",
+        0, INT_MAX, 0, G_PARAM_READWRITE));
 
   base_widgets = g_ptr_array_new();
 }
@@ -1234,26 +1258,6 @@ void base_widget_set_state ( GtkWidget *self, guint16 mask, gboolean state )
 
   g_object_set(G_OBJECT(self), "user-state",
       state? priv->user_state | mask : priv->user_state & ~mask, NULL);
-}
-
-void base_widget_set_max_width ( GtkWidget *self, guint x )
-{
-  BaseWidgetPrivate *priv;
-
-  g_return_if_fail(IS_BASE_WIDGET(self));
-  priv = base_widget_get_instance_private(BASE_WIDGET(self));
-
-  priv->maxw = x;
-}
-
-void base_widget_set_max_height ( GtkWidget *self, guint x )
-{
-  BaseWidgetPrivate *priv;
-
-  g_return_if_fail(IS_BASE_WIDGET(self));
-  priv = base_widget_get_instance_private(BASE_WIDGET(self));
-
-  priv->maxh = x;
 }
 
 vm_store_t * base_widget_get_store ( GtkWidget *self )
