@@ -6,7 +6,6 @@
 #include "scanner.h"
 #include "window.h"
 #include "gui/css.h"
-#include "gui/background.h"
 #include "gui/basewidget.h"
 #include "gui/grid.h"
 #include "util/file.h"
@@ -80,40 +79,52 @@ void css_custom_handle ( GtkWidget *widget )
   if(!GTK_IS_VIEWPORT(widget) && !GTK_IS_SCROLLED_WINDOW(widget) &&
       !GTK_IS_EVENT_BOX(widget))
   {
-    gtk_widget_style_get(widget, "background-effect", &effect, NULL);
-    background_effect_set(widget, effect);
+    CSS_PROP_FALLBACK(widget, parent, "background-effect", effect, 0);
+    if(effect)
+      background_effect_set(widget, effect);
 
     CSS_PROP_FALLBACK(widget, parent, "hexpand", state, TRISTATE_UNINIT);
-    change |= (state != gtk_widget_get_hexpand(widget));
-    gtk_widget_set_hexpand(widget, state);
+    if(state != TRISTATE_UNINIT)
+    {
+      change |= (state != gtk_widget_get_hexpand(widget));
+      gtk_widget_set_hexpand(widget, state);
+    }
 
     CSS_PROP_FALLBACK(widget, parent, "vexpand", state, TRISTATE_UNINIT);
-    change |= (state != gtk_widget_get_vexpand(widget));
-    gtk_widget_set_vexpand(widget, state);
+    if(state != TRISTATE_UNINIT)
+    {
+      change |= (state != gtk_widget_get_vexpand(widget));
+      gtk_widget_set_vexpand(widget, state);
+    }
 
     if(change && gtk_widget_get_ancestor(widget, GTK_TYPE_GRID))
       gtk_widget_queue_allocate(gtk_widget_get_ancestor(widget, GTK_TYPE_GRID));
 
     CSS_PROP_FALLBACK(widget, parent, "valign", align, G_MAXINT);
-    gtk_widget_set_valign(widget, align);
+    if(align != G_MAXINT)
+      gtk_widget_set_valign(widget, align);
 
     CSS_PROP_FALLBACK(widget, parent, "halign", align, G_MAXINT);
-    gtk_widget_set_halign(widget, align);
+    if(align != G_MAXINT)
+      gtk_widget_set_halign(widget, align);
   }
-  if(IS_GRID(widget))
-    grid_style_updated(base_widget_get_child(widget), widget);
   if(GTK_IS_LABEL(widget))
   {
     CSS_PROP_FALLBACK(widget, parent, "align", xalign, -1);
-    gtk_label_set_xalign(GTK_LABEL(widget), xalign);
+    if(xalign != -1)
+      gtk_label_set_xalign(GTK_LABEL(widget), xalign);
 
     CSS_PROP_FALLBACK(widget, parent, "ellipsize", state, TRISTATE_UNINIT);
-    gtk_label_set_ellipsize(GTK_LABEL(widget),
-        state? PANGO_ELLIPSIZE_END : PANGO_ELLIPSIZE_NONE);
+    if(state != TRISTATE_UNINIT)
+      gtk_label_set_ellipsize(GTK_LABEL(widget),
+          state? PANGO_ELLIPSIZE_END : PANGO_ELLIPSIZE_NONE);
 
     CSS_PROP_FALLBACK(widget, parent, "wrap", state, TRISTATE_UNINIT);
-    gtk_label_set_line_wrap(GTK_LABEL(widget), state);
+    if(state != TRISTATE_UNINIT)
+      gtk_label_set_line_wrap(GTK_LABEL(widget), state);
   }
+  else if(IS_GRID(widget))
+    grid_style_updated(base_widget_get_child(widget), widget);
 }
 
 static void css_style_updated ( GtkWidget *widget )
@@ -124,110 +135,19 @@ static void css_style_updated ( GtkWidget *widget )
 
 void css_init ( gchar *cssname )
 {
-  gchar *css_str;
   GtkWidgetClass *widget_class = g_type_class_ref(GTK_TYPE_WIDGET);
-
-  background_effect_init();
-  gtk_widget_class_install_style_property(widget_class,
-    g_param_spec_double("align","text alignment","text alignment",
-      0.0, 1.0, 0.5, G_PARAM_READABLE));
-  gtk_widget_class_install_style_property(widget_class,
-    g_param_spec_boolean("ellipsize","ellipsize text","ellipsize text",
-      TRUE, G_PARAM_READABLE));
-
-  gtk_widget_class_install_style_property(widget_class,
-    g_param_spec_boolean("hexpand","horizonal expansion","horizontal expansion",
-       FALSE, G_PARAM_READABLE));
-  gtk_widget_class_install_style_property(widget_class,
-    g_param_spec_boolean("vexpand","vertical expansion","vertical expansion",
-      FALSE, G_PARAM_READABLE));
-  gtk_widget_class_install_style_property(widget_class,
-    g_param_spec_boolean("wrap","wap label text","wrap label text",
-       FALSE, G_PARAM_READABLE));
-  gtk_widget_class_install_style_property(widget_class,
-    g_param_spec_boolean("visible","show/hide a widget","show/hide a widget",
-      TRUE, G_PARAM_READABLE));
-  gtk_widget_class_install_style_property(widget_class,
-      g_param_spec_enum("background-effect", "background effect",
-        "background_effect", background_effect_enum, BACKGROUND_EFFECT_NONE,
-        G_PARAM_READWRITE));
-  gtk_widget_class_install_style_property(widget_class,
-    g_param_spec_int("icon-size","icon size","icon size",
-      0,500,48, G_PARAM_READABLE));
-  gtk_widget_class_install_style_property(widget_class,
-    g_param_spec_uint("max-width","maximum width","maximum width",
-      0,G_MAXUINT,0, G_PARAM_READABLE));
-  gtk_widget_class_install_style_property(widget_class,
-    g_param_spec_uint("max-height","maximum height","maximum height",
-      0,G_MAXUINT,0, G_PARAM_READABLE));
-  gtk_widget_class_install_style_property(widget_class,
-      g_param_spec_boolean("row-homogeneous","row homogeneous",
-        "make all rows within the grid equal height", TRUE, G_PARAM_READABLE));
-  gtk_widget_class_install_style_property(widget_class,
-      g_param_spec_boolean("column-homogeneous","column homogeneous",
-        "make all columns within the grid equal width", TRUE,
-        G_PARAM_READABLE));
-
-  static GEnumValue dir_types [] = {
-    {GTK_POS_TOP,"top","top"},
-    {GTK_POS_BOTTOM,"bottom","bottom"},
-    {GTK_POS_LEFT,"left","left"},
-    {GTK_POS_RIGHT,"right","right"},
-    {0,NULL,NULL}};
-  gtk_widget_class_install_style_property( widget_class,
-    g_param_spec_enum("direction","direction","direction",
-      g_enum_register_static ("direction",dir_types),
-      GTK_POS_RIGHT, G_PARAM_READABLE));
-  static GEnumValue align_types [] = {
-    {GTK_ALIGN_FILL,"fill","fill"},
-    {GTK_ALIGN_START,"start","start"},
-    {GTK_ALIGN_END,"end","end"},
-    {GTK_ALIGN_CENTER,"center","center"},
-    {GTK_ALIGN_BASELINE,"baseline","baseline"},
-    {0, NULL, NULL}};
-  gtk_widget_class_install_style_property( widget_class,
-    g_param_spec_enum("halign","horizontal alignment","horizontal alignment",
-//      g_type_from_name("alignment"),
-      g_enum_register_static ("halign",align_types),
-      GTK_ALIGN_FILL, G_PARAM_READABLE));
-  gtk_widget_class_install_style_property( widget_class,
-    g_param_spec_enum("valign","vertical alignment","vertical alignment",
-      g_enum_register_static ("valign",align_types),
-      GTK_ALIGN_FILL, G_PARAM_READABLE));
-  static GEnumValue anchor_types [] = {
-    {GDK_GRAVITY_NORTH_WEST,"Northwest","Northwest"},
-    {GDK_GRAVITY_NORTH,"North","North"},
-    {GDK_GRAVITY_NORTH_EAST,"Northeast","Northeast"},
-    {GDK_GRAVITY_WEST,"West","West"},
-    {GDK_GRAVITY_CENTER,"Center","Center"},
-    {GDK_GRAVITY_EAST,"East","East"},
-    {GDK_GRAVITY_SOUTH_WEST,"Southwest","Southwest"},
-    {GDK_GRAVITY_SOUTH,"South","South"},
-    {GDK_GRAVITY_SOUTH_EAST,"Southeast","Southeast"},
-    {GDK_GRAVITY_STATIC,"Static","Static"},
-    {0, "Default", "Default"},
-    {0, NULL, NULL}};
-  gtk_widget_class_install_style_property( widget_class,
-    g_param_spec_enum("widget-anchor","widget anchor","widget anchor for popup windows",
-      g_enum_register_static ("widget-anchor",anchor_types),
-      0, G_PARAM_READABLE));
-  gtk_widget_class_install_style_property( widget_class,
-    g_param_spec_enum("window-anchor","window anchor","window anchor for popup windows",
-      g_enum_register_static ("window-anchor",anchor_types),
-      0, G_PARAM_READABLE));
-
-  css_style_updated_original = widget_class->style_updated;
-  widget_class->style_updated = css_style_updated;
-
-  css_str =
+  static gchar *css_str =
     "window { -GtkWidget-direction: bottom; } " \
     ".sensor { min-width: 1px; min-height: 1px; background: none; }" \
     ".hidden { -GtkWidget-visible: false; }"\
     "#hidden { -GtkWidget-visible: false; }"\
     ".flowgrid {-GtkWidget-row-homogeneous: true; }"\
     ".flowgrid {-GtkWidget-column-homogeneous: true; }";
-  css_provider_add(css_str);
 
+  css_style_updated_original = widget_class->style_updated;
+  widget_class->style_updated = css_style_updated;
+
+  css_provider_add(css_str);
   css_file_load(cssname);
 }
 

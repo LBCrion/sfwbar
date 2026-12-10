@@ -1,6 +1,7 @@
 #ifndef __BASE_WIDGET_H__
 #define __BASE_WIDGET_H__
 
+#include "gui/background.h"
 #include "vm/expr.h"
 #include "vm/vm.h"
 
@@ -70,6 +71,7 @@ struct _BaseWidgetPrivate
   tristate_t hexpand, vexpand;
   gint halign, valign, direction;
   GdkGravity wanchor, manchor;
+  background_effect_t beffect;
 };
 
 typedef struct _base_widget_attachment {

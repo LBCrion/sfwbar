@@ -39,6 +39,7 @@ enum {
   BASE_WIDGET_MANCHOR,
   BASE_WIDGET_MAXWIDTH,
   BASE_WIDGET_MAXHEIGHT,
+  BASE_WIDGET_BEFFECT,
   BASE_WIDGET_DISABLE,
 };
 
@@ -78,6 +79,12 @@ static GEnumValue anchor_defs [] = {
   {GDK_GRAVITY_SOUTH_EAST,"Southeast","Southeast"},
   {GDK_GRAVITY_STATIC,"Static","Static"},
   {0, "Default", "Default"},
+  {0, NULL, NULL}};
+
+static GEnumValue effect_defs [] = {
+  {BACKGROUND_EFFECT_NONE, "none", "none"},
+  {BACKGROUND_EFFECT_BLUR, "blur", "blue"},
+  {0, "unset", "unset"},
   {0, NULL, NULL}};
 
 static GList *widgets_scan, *widgets_add, *widgets_remove;
@@ -651,6 +658,8 @@ static void base_widget_mirror_impl ( GtkWidget *dest, GtkWidget *src )
       G_OBJECT(dest), "max-width", G_BINDING_SYNC_CREATE);
   g_object_bind_property(G_OBJECT(src), "max-height",
       G_OBJECT(dest), "max-height", G_BINDING_SYNC_CREATE);
+  g_object_bind_property(G_OBJECT(src), "background-effect",
+      G_OBJECT(dest), "background-effect", G_BINDING_SYNC_CREATE);
 }
 
 static gboolean base_widget_tooltip_query_trigger ( gpointer self )
@@ -871,6 +880,9 @@ static void base_widget_get_property ( GObject *self, guint id, GValue *value,
     case BASE_WIDGET_MAXHEIGHT:
       g_value_set_int(value, priv->maxh);
       break;
+    case BASE_WIDGET_BEFFECT:
+      g_value_set_enum(value, priv->beffect);
+      break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID(self, id, spec);
   }
@@ -1040,6 +1052,10 @@ static void base_widget_set_property ( GObject *self, guint id,
     case BASE_WIDGET_MAXHEIGHT:
       priv->maxh = g_value_get_int(value);
       break;
+    case BASE_WIDGET_BEFFECT:
+      if( (priv->beffect = g_value_get_enum(value)) )
+        background_effect_set(GTK_WIDGET(self), priv->beffect);
+      break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID(self, id, spec);
   }
@@ -1065,7 +1081,11 @@ static void base_widget_map ( GtkWidget *self )
 
 static void base_widget_class_init ( BaseWidgetClass *kclass )
 {
-  GType tristate_enum, align_enum, dir_enum, anchor_enum;
+  GType tristate_enum, align_enum, dir_enum, anchor_enum, effect_enum;
+  GtkWidgetClass *widget_class = g_type_class_ref(GTK_TYPE_WIDGET);
+
+  background_effect_init();
+
   kclass->action_exec = base_widget_action_exec_impl;
   kclass->mirror = base_widget_mirror_impl;
 
@@ -1090,6 +1110,7 @@ static void base_widget_class_init ( BaseWidgetClass *kclass )
   tristate_enum = g_enum_register_static("tristate", tristate_defs);
   align_enum = g_enum_register_static("alignment", align_defs);
   anchor_enum = g_enum_register_static("anchor", anchor_defs);
+  effect_enum = g_enum_register_static("effect", effect_defs);
 
   dir_enum = g_enum_register_static("dir", dir_defs);
   g_object_class_install_property(G_OBJECT_CLASS(kclass), BASE_WIDGET_STORE,
@@ -1159,6 +1180,53 @@ static void base_widget_class_init ( BaseWidgetClass *kclass )
   g_object_class_install_property(G_OBJECT_CLASS(kclass), BASE_WIDGET_MAXHEIGHT,
       g_param_spec_int("max-height", "maximum height", "sfwbar_config",
         0, INT_MAX, 0, G_PARAM_READWRITE));
+  g_object_class_install_property(G_OBJECT_CLASS(kclass), BASE_WIDGET_BEFFECT,
+      g_param_spec_enum("background-effect", "background effect", "sfwbar_config",
+        effect_enum, 0, G_PARAM_READWRITE | G_PARAM_CONSTRUCT));
+
+  gtk_widget_class_install_style_property(widget_class,
+    g_param_spec_boolean("hexpand","horizonal expansion","horizontal expansion",
+       FALSE, G_PARAM_READABLE));
+  gtk_widget_class_install_style_property(widget_class,
+    g_param_spec_boolean("vexpand","vertical expansion","vertical expansion",
+      FALSE, G_PARAM_READABLE));
+  gtk_widget_class_install_style_property(widget_class,
+    g_param_spec_boolean("visible","show/hide a widget","show/hide a widget",
+      TRUE, G_PARAM_READABLE));
+  gtk_widget_class_install_style_property(widget_class,
+      g_param_spec_enum("background-effect", "background effect",
+        "background_effect", background_effect_enum, BACKGROUND_EFFECT_NONE,
+        G_PARAM_READWRITE));
+  gtk_widget_class_install_style_property(widget_class,
+    g_param_spec_uint("max-width","maximum width","maximum width",
+      0,G_MAXUINT,0, G_PARAM_READABLE));
+  gtk_widget_class_install_style_property(widget_class,
+    g_param_spec_uint("max-height", "maximum height", "maximum height",
+      0,G_MAXUINT,0, G_PARAM_READABLE));
+  gtk_widget_class_install_style_property( widget_class,
+    g_param_spec_enum("widget-anchor", "widget anchor", "popup widget anchor",
+      anchor_enum, 0, G_PARAM_READABLE));
+  gtk_widget_class_install_style_property( widget_class,
+    g_param_spec_enum("window-anchor", "window anchor", "popup window anchor",
+      anchor_enum, 0, G_PARAM_READABLE));
+  gtk_widget_class_install_style_property( widget_class,
+    g_param_spec_enum("halign","horizontal alignment","horizontal alignment",
+      align_enum, GTK_ALIGN_FILL, G_PARAM_READABLE));
+  gtk_widget_class_install_style_property( widget_class,
+    g_param_spec_enum("valign","vertical alignment","vertical alignment",
+      align_enum, GTK_ALIGN_FILL, G_PARAM_READABLE));
+  gtk_widget_class_install_style_property( widget_class,
+    g_param_spec_enum("direction","direction","direction",
+      dir_enum, GTK_POS_RIGHT, G_PARAM_READABLE));
+
+  /* these proeprties are shared by Grid and FlowGrid, so declared at base widet level */
+  gtk_widget_class_install_style_property(widget_class,
+      g_param_spec_boolean("row-homogeneous", "row homogeneous",
+        "make all rows within the grid equal height", TRUE, G_PARAM_READABLE));
+  gtk_widget_class_install_style_property(widget_class,
+      g_param_spec_boolean("column-homogeneous", "column homogeneous",
+        "make all columns within the grid equal width", TRUE,
+        G_PARAM_READABLE));
 
   base_widgets = g_ptr_array_new();
 }

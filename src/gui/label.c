@@ -96,6 +96,8 @@ static void label_mirror ( GtkWidget *dest, GtkWidget *src )
 
 static void label_class_init ( LabelClass *kclass )
 {
+  GtkWidgetClass *widget_class = g_type_class_ref(GTK_TYPE_WIDGET);
+
   BASE_WIDGET_CLASS(kclass)->update_value = label_update_value;
   BASE_WIDGET_CLASS(kclass)->mirror = label_mirror;
   G_OBJECT_CLASS(kclass)->get_property = label_get_property;
@@ -112,6 +114,16 @@ static void label_class_init ( LabelClass *kclass )
   g_object_class_install_property(G_OBJECT_CLASS(kclass), LABEL_ALIGN,
       g_param_spec_double("align", "text alignment", "sfwbar_config", -1, 1, -1,
         G_PARAM_READWRITE | G_PARAM_CONSTRUCT));
+
+  gtk_widget_class_install_style_property(widget_class,
+    g_param_spec_double("align","text alignment","text alignment",
+      0.0, 1.0, 0.5, G_PARAM_READABLE));
+  gtk_widget_class_install_style_property(widget_class,
+    g_param_spec_boolean("ellipsize","ellipsize text","ellipsize text",
+      TRUE, G_PARAM_READABLE));
+  gtk_widget_class_install_style_property(widget_class,
+    g_param_spec_boolean("wrap","wap label text","wrap label text",
+       FALSE, G_PARAM_READABLE));
 }
 
 static void label_init ( Label *self )
