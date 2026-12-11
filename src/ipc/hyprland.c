@@ -29,7 +29,7 @@ static gpointer hypr_ipc_workspace_id ( json_object *json )
   json_object *ptr;
 
   if(json_object_object_get_ex(json,"workspace", &ptr) && ptr)
-    return GINT_TO_POINTER(json_int_by_name(ptr, "id", 0));
+    return GINT_TO_POINTER(json_int_by_name(ptr, "id", -99));
   return NULL;
 }
 
@@ -129,7 +129,7 @@ static void hypr_ipc_handle_window ( json_object *obj )
 
   set_bit(win->state, WS_MAXIMIZED, json_int_by_name(obj, "fullscreen", 0));
 
-  if(hypr_ipc_workspace_id(obj)==GINT_TO_POINTER(-99))
+  if(GPOINTER_TO_INT(hypr_ipc_workspace_id(obj)) < 0 )
     win->state |= WS_MINIMIZED;
   else
   {
@@ -532,7 +532,7 @@ static void hypr_ipc_unminimize ( gpointer id )
   if(hypr_ipc_lua)
     hypr_ipc_command("dispatch hl.dsp.window.move({ window = 'address:0x%lx',"
         "workspace = '%d' })", GPOINTER_TO_SIZE(id), GPOINTER_TO_INT(
-          win->workspace?  win->workspace->id : workspace_get_focused()));
+          win->workspace? win->workspace->id : workspace_get_focused()));
   else
     hypr_ipc_command("dispatch movetoworkspacesilent %d,address:0x%lx",
         GPOINTER_TO_INT(win->workspace? win->workspace->id :
