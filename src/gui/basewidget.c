@@ -1112,7 +1112,7 @@ static void base_widget_class_init ( BaseWidgetClass *kclass )
   anchor_enum = g_enum_register_static("anchor", anchor_defs);
   effect_enum = g_enum_register_static("effect", effect_defs);
 
-  dir_enum = g_enum_register_static("dir", dir_defs);
+  dir_enum = g_enum_register_static("direction", dir_defs);
   g_object_class_install_property(G_OBJECT_CLASS(kclass), BASE_WIDGET_STORE,
       g_param_spec_pointer("store", "store", "no_config", G_PARAM_READWRITE));
   g_object_class_install_property(G_OBJECT_CLASS(kclass), BASE_WIDGET_ID,

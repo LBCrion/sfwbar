@@ -633,10 +633,10 @@ static void bar_class_init ( BarClass *kclass )
         G_PARAM_READWRITE));
   g_object_class_install_property(G_OBJECT_CLASS(kclass), BAR_HALIGN,
     g_param_spec_enum("halign","horizontal alignment","sfwbar_config",
-      g_type_from_name("halign"), GTK_ALIGN_FILL, G_PARAM_READWRITE));
+      g_type_from_name("alignment"), GTK_ALIGN_FILL, G_PARAM_READWRITE));
   g_object_class_install_property(G_OBJECT_CLASS(kclass), BAR_HALIGN,
     g_param_spec_enum("valign","vertical alignment","sfwbar_config",
-      g_type_from_name("valign"), GTK_ALIGN_FILL, G_PARAM_READWRITE));
+      g_type_from_name("alignment"), GTK_ALIGN_FILL, G_PARAM_READWRITE));
   g_object_class_install_property(G_OBJECT_CLASS(kclass), BAR_EDGE,
     g_param_spec_enum("edge", "bar edge","sfwbar_config",
       g_type_from_name("direction"), GTK_POS_BOTTOM, G_PARAM_READWRITE));
