@@ -44,6 +44,8 @@ void popup_get_gravity ( GtkWidget *widget, GdkGravity *wanchor,
 {
   GtkWidget *base;
 
+  g_return_if_fail(wanchor && manchor);
+
   base = base_widget_from_child(widget);
 
   g_object_get(G_OBJECT(base), "widget-anchor", wanchor,
