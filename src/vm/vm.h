@@ -158,7 +158,7 @@ vm_var_t *vm_store_lookup ( vm_store_t *store, GQuark id );
 vm_var_t *vm_store_lookup_string ( vm_store_t *store, gchar *string );
 void vm_store_insert ( vm_store_t *store, vm_var_t *var );
 void vm_store_insert_full ( vm_store_t *store, gchar *name, value_t v );
-GtkWidget *vm_store_widget_lookup ( vm_store_t *store, gchar *name );
+GtkWidget *vm_store_widget_lookup ( vm_store_t *store, const gchar *name );
 gboolean vm_store_widget_insert ( vm_store_t *store, gchar *id, GtkWidget *w );
 void vm_store_widget_remove ( vm_store_t *store, gchar *id );
 vm_closure_t *vm_closure_new ( GBytes *code, vm_store_t *store );

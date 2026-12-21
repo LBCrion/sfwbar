@@ -146,7 +146,7 @@ void vm_store_insert_full ( vm_store_t *store, gchar *name, value_t v )
   vm_store_insert(store, var);
 }
 
-GtkWidget *vm_store_widget_lookup ( vm_store_t *store, gchar *id )
+GtkWidget *vm_store_widget_lookup ( vm_store_t *store, const gchar *id )
 {
   GtkWidget *widget;
   vm_store_t *iter;

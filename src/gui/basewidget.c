@@ -13,6 +13,7 @@
 #include "gui/grid.h"
 #include "util/string.h"
 
+
 G_DEFINE_TYPE_WITH_CODE (BaseWidget, base_widget, GTK_TYPE_EVENT_BOX,
     G_ADD_PRIVATE (BaseWidget))
 
@@ -1328,7 +1329,7 @@ void base_widget_set_state ( GtkWidget *self, guint16 mask, gboolean state )
       state? priv->user_state | mask : priv->user_state & ~mask, NULL);
 }
 
-vm_store_t * base_widget_get_store ( GtkWidget *self )
+vm_store_t *base_widget_get_store ( GtkWidget *self )
 {
   BaseWidgetPrivate *priv;
 

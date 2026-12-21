@@ -364,7 +364,7 @@ static scan_var_t *scanner_var_new ( gchar *name, source_t *src )
 
   if( (var = datalist_get(scan_list, quark)) && src && var->src != src)
   {
-    g_debug("scanner: variable '%s' redeclared in a different source", name);
+    g_warning("scanner: variable '%s' redeclared in a different source", name);
     return NULL;
   }
   if(!var)

@@ -106,7 +106,8 @@ gboolean config_widget_set_property ( GScanner *scanner, gchar *prefix,
   GEnumValue *eval;
   GValue value = G_VALUE_INIT;
   GString *prop_name;
-  const gchar *name, *blurb;
+  gchar *wname;
+  const gchar *name, *blurb, *ptr;
 
   if(!widget || scanner->token != G_TOKEN_IDENTIFIER ||
       g_scanner_peek_next_token(scanner) == G_TOKEN_IDENTIFIER)
@@ -120,7 +121,19 @@ gboolean config_widget_set_property ( GScanner *scanner, gchar *prefix,
   g_string_free(prop_name, TRUE);
 
   if(!spec)
-    return FALSE;
+  {
+    if(!(ptr = strchr(scanner->value.v_identifier, '.')) ||
+        g_scanner_peek_next_token(scanner) != '=')
+      return FALSE;
+
+    wname = g_strndup(scanner->value.v_identifier,
+        ptr - scanner->value.v_identifier);
+    widget = vm_store_widget_lookup(base_widget_get_store(widget), wname);
+    g_free(wname);
+    if(!widget ||  !(spec = g_object_class_find_property(
+            G_OBJECT_GET_CLASS(widget), ptr+1)) )
+        return FALSE;
+  }
 
   blurb = g_param_spec_get_blurb(spec);
   if(g_ascii_strncasecmp(blurb, "sfwbar_config", 13))
