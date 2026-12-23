@@ -15,17 +15,7 @@ G_DEFINE_TYPE_WITH_CODE (TaskbarShell, taskbar_shell, TASKBAR_TYPE,
 
 enum {
   TASKBAR_SHELL_API = 1,
-  TASKBAR_SHELL_LABELS,
-  TASKBAR_SHELL_ICONS,
-  TASKBAR_SHELL_PREVIEW,
-  TASKBAR_SHELL_TITLE_WIDTH,
-  TASKBAR_SHELL_SORT,
-  TASKBAR_SHELL_COLS,
-  TASKBAR_SHELL_ROWS,
-  TASKBAR_SHELL_PRIMARY_AXIS,
   TASKBAR_SHELL_FILTER,
-  TASKBAR_SHELL_STYLE,
-  TASKBAR_SHELL_CSS,
   TASKBAR_SHELL_PINS,
 };
 
@@ -52,6 +42,7 @@ static void taskbar_shell_destroy ( GtkWidget *self )
   }
   g_clear_pointer(&priv->css, g_free);
   g_clear_pointer(&priv->style, g_bytes_unref);
+  g_clear_pointer(&priv->child, gtk_widget_destroy);
   GTK_WIDGET_CLASS(taskbar_shell_parent_class)->destroy(self);
 }
 
@@ -61,24 +52,6 @@ static void taskbar_shell_mirror ( GtkWidget *self, GtkWidget *src )
   g_return_if_fail(IS_TASKBAR_SHELL(src));
   BASE_WIDGET_CLASS(taskbar_shell_parent_class)->mirror(self, src);
 
-  g_object_bind_property(G_OBJECT(src), "group",
-      G_OBJECT(self), "group", G_BINDING_SYNC_CREATE);
-  g_object_bind_property(G_OBJECT(src), "group_cols",
-      G_OBJECT(self), "group_cols", G_BINDING_SYNC_CREATE);
-  g_object_bind_property(G_OBJECT(src), "group_rows",
-      G_OBJECT(self), "group_rows", G_BINDING_SYNC_CREATE);
-  g_object_bind_property(G_OBJECT(src), "group_title_width",
-      G_OBJECT(self), "group_title_width", G_BINDING_SYNC_CREATE);
-  g_object_bind_property(G_OBJECT(src), "group_icons",
-      G_OBJECT(self), "group_icons", G_BINDING_SYNC_CREATE);
-  g_object_bind_property(G_OBJECT(src), "group_labels",
-      G_OBJECT(self), "group_labels", G_BINDING_SYNC_CREATE);
-  g_object_bind_property(G_OBJECT(src), "group_sort",
-      G_OBJECT(self), "group_sort", G_BINDING_SYNC_CREATE);
-  g_object_bind_property(G_OBJECT(src), "group_style",
-      G_OBJECT(self), "group_style", G_BINDING_SYNC_CREATE);
-  g_object_bind_property(G_OBJECT(src), "group_css",
-      G_OBJECT(self), "group_css", G_BINDING_SYNC_CREATE);
   g_object_bind_property(G_OBJECT(src), "tooltips",
       G_OBJECT(self), "tooltips", G_BINDING_SYNC_CREATE);
   g_object_bind_property(G_OBJECT(src), "filter",
@@ -200,36 +173,6 @@ static void taskbar_shell_get_property ( GObject *self, guint id,
     case TASKBAR_SHELL_API:
       g_value_set_enum(value, priv->api_id);
       break;
-    case TASKBAR_SHELL_LABELS:
-      g_value_set_boolean(value, priv->labels);
-      break;
-    case TASKBAR_SHELL_ICONS:
-      g_value_set_boolean(value, priv->icons);
-      break;
-    case TASKBAR_SHELL_PREVIEW:
-      g_value_set_boolean(value, priv->preview);
-      break;
-    case TASKBAR_SHELL_TITLE_WIDTH:
-      g_value_set_int(value, priv->title_width);
-      break;
-    case TASKBAR_SHELL_SORT:
-      g_value_set_boolean(value, priv->sort);
-      break;
-    case TASKBAR_SHELL_COLS:
-      g_value_set_int(value, priv->cols);
-      break;
-    case TASKBAR_SHELL_ROWS:
-      g_value_set_int(value, priv->rows);
-      break;
-    case TASKBAR_SHELL_PRIMARY_AXIS:
-      g_value_set_enum(value, priv->primary_axis);
-      break;
-    case TASKBAR_SHELL_STYLE:
-      g_value_set_boxed(value, priv->style);
-      break;
-    case TASKBAR_SHELL_CSS:
-      g_value_set_string(value, priv->css);
-      break;
     case TASKBAR_SHELL_FILTER:
       g_value_set_enum(value, priv->filter);
       break;
@@ -251,41 +194,6 @@ static void taskbar_shell_set_property ( GObject *self, guint id,
   {
     case TASKBAR_SHELL_API:
       taskbar_shell_set_api(GTK_WIDGET(self), g_value_get_enum(value));
-      break;
-    case TASKBAR_SHELL_LABELS:
-      priv->labels = g_value_get_boolean(value);
-      break;
-    case TASKBAR_SHELL_ICONS:
-      priv->icons = g_value_get_boolean(value);
-      break;
-    case TASKBAR_SHELL_PREVIEW:
-      priv->preview = g_value_get_boolean(value);
-      break;
-    case TASKBAR_SHELL_TITLE_WIDTH:
-      priv->title_width = g_value_get_int(value);
-      break;
-    case TASKBAR_SHELL_SORT:
-      priv->sort = g_value_get_boolean(value);
-      break;
-    case TASKBAR_SHELL_COLS:
-      priv->cols = g_value_get_int(value);
-      break;
-    case TASKBAR_SHELL_ROWS:
-      priv->rows = g_value_get_int(value);
-      break;
-    case TASKBAR_SHELL_PRIMARY_AXIS:
-      priv->primary_axis = g_value_get_enum(value);
-      break;
-    case TASKBAR_SHELL_STYLE:
-      if(priv->style != g_value_get_boxed(value))
-      {
-        g_bytes_unref(priv->style);
-        priv->style = g_bytes_ref(g_value_get_boxed(value));
-      }
-      break;
-    case TASKBAR_SHELL_CSS:
-      g_clear_pointer(&priv->css, g_free);
-      priv->css = g_strdup(g_value_get_string(value));
       break;
     case TASKBAR_SHELL_FILTER:
       priv->filter |= g_value_get_enum(value);
@@ -311,38 +219,6 @@ static void taskbar_shell_class_init ( TaskbarShellClass *kclass )
       g_param_spec_enum("group", "group", "sfwbar_config",
         g_enum_register_static("taskbar_shell_api", taskbar_shell_api),
         TASKBAR_SHELL_API_NONE, G_PARAM_READWRITE | G_PARAM_CONSTRUCT));
-  g_object_class_install_property(G_OBJECT_CLASS(kclass), TASKBAR_SHELL_LABELS,
-      g_param_spec_boolean("group_labels", "labels", "sfwbar_config", FALSE,
-        G_PARAM_READWRITE | G_PARAM_CONSTRUCT));
-  g_object_class_install_property(G_OBJECT_CLASS(kclass), TASKBAR_SHELL_ICONS,
-      g_param_spec_boolean("group_icons", "icons", "sfwbar_config", FALSE,
-        G_PARAM_READWRITE | G_PARAM_CONSTRUCT));
-  g_object_class_install_property(G_OBJECT_CLASS(kclass), TASKBAR_SHELL_PREVIEW,
-      g_param_spec_boolean("group_preview", "preview", "sfwbar_config", TRUE,
-        G_PARAM_READWRITE | G_PARAM_CONSTRUCT));
-  g_object_class_install_property(G_OBJECT_CLASS(kclass),
-      TASKBAR_SHELL_TITLE_WIDTH, g_param_spec_int("group_title_width",
-        "title_width", "sfwbar_config", -1, INT_MAX, -1,
-        G_PARAM_READWRITE | G_PARAM_CONSTRUCT));
-  g_object_class_install_property(G_OBJECT_CLASS(kclass), TASKBAR_SHELL_STYLE,
-      g_param_spec_boxed("group_style", "style", "sfwbar_config", G_TYPE_BYTES,
-        G_PARAM_READWRITE));
-  g_object_class_install_property(G_OBJECT_CLASS(kclass), TASKBAR_SHELL_CSS,
-      g_param_spec_string("group_css", "css", "sfwbar_config", NULL,
-        G_PARAM_READWRITE));
-  g_object_class_install_property(G_OBJECT_CLASS(kclass), TASKBAR_SHELL_SORT,
-      g_param_spec_boolean("group_sort", "sort", "sfwbar_config", FALSE,
-        G_PARAM_READWRITE | G_PARAM_CONSTRUCT));
-  g_object_class_install_property(G_OBJECT_CLASS(kclass), TASKBAR_SHELL_COLS,
-    g_param_spec_int("group_cols", "cols", "sfwbar_config", -1, INT_MAX, -1,
-      G_PARAM_READWRITE | G_PARAM_CONSTRUCT));
-  g_object_class_install_property(G_OBJECT_CLASS(kclass), TASKBAR_SHELL_ROWS,
-    g_param_spec_int("group_rows", "rows", "sfwbar_config", -1, INT_MAX, -1,
-      G_PARAM_READWRITE | G_PARAM_CONSTRUCT));
-  g_object_class_install_property(G_OBJECT_CLASS(kclass),
-      TASKBAR_SHELL_PRIMARY_AXIS, g_param_spec_enum("group_primary_axis",
-        "primary_axis", "sfwbar_config", g_type_from_name("flow_grid_axis"),
-        FLOW_GRID_AXIS_DEFAULT, G_PARAM_READWRITE | G_PARAM_CONSTRUCT));
   g_object_class_install_property(G_OBJECT_CLASS(kclass), TASKBAR_SHELL_FILTER,
       g_param_spec_enum("filter", "filter", "sfwbar_config", filter_type_get(),
         0, G_PARAM_READWRITE | G_PARAM_CONSTRUCT));
@@ -360,34 +236,42 @@ static void taskbar_shell_init ( TaskbarShell *self )
   priv->timer_h = g_timeout_add(100, (GSourceFunc)flow_grid_update, self);
   priv->title_width = -1;
   priv->pins = g_ptr_array_new();
+  g_object_set(G_OBJECT(self), "store",
+      vm_store_new(base_widget_get_store(GTK_WIDGET(self)), FALSE), NULL);
+  priv->child = GTK_WIDGET(g_object_new(TASKBAR_TYPE, NULL));
+  vm_store_widget_insert(base_widget_get_store(GTK_WIDGET(self)), "group",
+      priv->child);
   wintree_listener_register(&taskbar_shell_window_listener, self);
   workspace_listener_register(&taskbar_shell_workspace_listener, self);
 }
 
 void taskbar_shell_init_child ( GtkWidget *self, GtkWidget *child )
 {
+  TaskbarShellPrivate *priv;
+
   g_return_if_fail(IS_TASKBAR_SHELL(self));
   g_return_if_fail(IS_FLOW_GRID(child));
+  priv = taskbar_shell_get_instance_private(TASKBAR_SHELL(self));
 
-  g_object_bind_property(G_OBJECT(self), "group_cols",
+  g_object_bind_property(G_OBJECT(priv->child), "cols",
       G_OBJECT(child), "cols", G_BINDING_SYNC_CREATE);
-  g_object_bind_property(G_OBJECT(self), "group_rows",
+  g_object_bind_property(G_OBJECT(priv->child), "rows",
       G_OBJECT(child), "rows", G_BINDING_SYNC_CREATE);
-  g_object_bind_property(G_OBJECT(self), "group_sort",
+  g_object_bind_property(G_OBJECT(priv->child), "sort",
       G_OBJECT(child), "sort", G_BINDING_SYNC_CREATE);
-  g_object_bind_property(G_OBJECT(self), "group_labels",
+  g_object_bind_property(G_OBJECT(priv->child), "labels",
       G_OBJECT(child), "labels", G_BINDING_SYNC_CREATE);
-  g_object_bind_property(G_OBJECT(self), "group_icons",
+  g_object_bind_property(G_OBJECT(priv->child), "icons",
       G_OBJECT(child), "icons", G_BINDING_SYNC_CREATE);
-  g_object_bind_property(G_OBJECT(self), "group_preview",
+  g_object_bind_property(G_OBJECT(priv->child), "preview",
       G_OBJECT(child), "preview", G_BINDING_SYNC_CREATE);
-  g_object_bind_property(G_OBJECT(self), "tooltips",
+  g_object_bind_property(G_OBJECT(priv->child), "tooltips",
       G_OBJECT(child), "tooltips", G_BINDING_SYNC_CREATE);
-  g_object_bind_property(G_OBJECT(self), "title_width",
+  g_object_bind_property(G_OBJECT(priv->child), "title_width",
       G_OBJECT(child), "title_width", G_BINDING_SYNC_CREATE);
-  g_object_bind_property(G_OBJECT(self), "group_style",
+  g_object_bind_property(G_OBJECT(priv->child), "style",
       G_OBJECT(child), "style", G_BINDING_SYNC_CREATE);
-  g_object_bind_property(G_OBJECT(self), "group_css",
+  g_object_bind_property(G_OBJECT(priv->child), "css",
       G_OBJECT(child), "css", G_BINDING_SYNC_CREATE);
 }
 

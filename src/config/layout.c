@@ -105,35 +105,28 @@ gboolean config_widget_set_property ( GScanner *scanner, gchar *prefix,
   GParamSpec *spec;
   GEnumValue *eval;
   GValue value = G_VALUE_INIT;
-  GString *prop_name;
+  GtkWidget *target;
   gchar *wname;
-  const gchar *name, *blurb, *ptr;
+  const gchar *blurb, *ptr, *name = scanner->value.v_identifier;
 
-  if(!widget || scanner->token != G_TOKEN_IDENTIFIER ||
+  if(scanner->token != G_TOKEN_IDENTIFIER ||
       g_scanner_peek_next_token(scanner) == G_TOKEN_IDENTIFIER)
-   return FALSE; 
+    return FALSE;
 
-  prop_name = g_string_append(g_string_new(prefix),
-      scanner->value.v_identifier);
-  g_string_replace(g_string_ascii_down(prop_name), ".", "_", 0);
-  spec = g_object_class_find_property(G_OBJECT_GET_CLASS(widget),
-      prop_name->str);
-  g_string_free(prop_name, TRUE);
-
-  if(!spec)
+  if(prefix)
+    target = vm_store_widget_lookup(base_widget_get_store(widget), prefix);
+  else if((ptr = strchr(name, '.')))
   {
-    if(!(ptr = strchr(scanner->value.v_identifier, '.')) ||
-        g_scanner_peek_next_token(scanner) != '=')
-      return FALSE;
-
-    wname = g_strndup(scanner->value.v_identifier,
-        ptr - scanner->value.v_identifier);
-    widget = vm_store_widget_lookup(base_widget_get_store(widget), wname);
+    wname = g_strndup(name, ptr - name);
+    target = vm_store_widget_lookup(base_widget_get_store(widget), wname);
     g_free(wname);
-    if(!widget ||  !(spec = g_object_class_find_property(
-            G_OBJECT_GET_CLASS(widget), ptr+1)) )
-        return FALSE;
   }
+  else
+    target = widget;
+
+  if(!target || !( spec = g_object_class_find_property(
+          G_OBJECT_GET_CLASS(target), (prefix || !ptr)? name : ptr+1)) )
+    return FALSE;
 
   blurb = g_param_spec_get_blurb(spec);
   if(g_ascii_strncasecmp(blurb, "sfwbar_config", 13))
@@ -172,7 +165,7 @@ gboolean config_widget_set_property ( GScanner *scanner, gchar *prefix,
   else
     return FALSE;
 
-  g_object_set_property(G_OBJECT(widget), g_param_spec_get_name(spec), &value);
+  g_object_set_property(G_OBJECT(target), g_param_spec_get_name(spec), &value);
   g_value_unset(&value);
   return TRUE;
 }

@@ -40,6 +40,7 @@ struct _TaskbarShellPrivate
   gint rows, cols, filter, title_width, primary_axis, api_id;
   gboolean tooltips;
   guint timer_h;
+  GtkWidget *child;
   GPtrArray *pins;
   GBytes *style;
   gchar *css;
