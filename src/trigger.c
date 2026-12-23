@@ -96,7 +96,8 @@ void trigger_action_cb ( vm_closure_t *closure, vm_store_t *store )
   else
   {
     new_store = vm_store_dup(store);
-    new_store->parent = closure->store;
+    vm_store_unref(new_store->parent);
+    new_store->parent = vm_store_ref(closure->store);
   }
  
   vm_run_action(closure->code, NULL, NULL, NULL, NULL, new_store, pool);

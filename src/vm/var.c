@@ -31,7 +31,7 @@ void vm_var_free ( vm_var_t *var )
 vm_store_t *vm_store_new ( vm_store_t *parent, gboolean transient )
 {
   vm_store_t *store = g_malloc0(sizeof(vm_store_t));
-  store->parent = parent;
+  store->parent = vm_store_ref(parent);
   store->transient = transient;
   store->widget_map = g_hash_table_new((GHashFunc)str_nhash,
       (GEqualFunc)str_nequal);
@@ -69,6 +69,8 @@ void vm_store_unref ( vm_store_t *store )
     g_clear_pointer(&store->vars, datalist_unref);
   if(store->widget_map)
     g_hash_table_unref(store->widget_map);
+  if(store->parent)
+    g_clear_pointer(&store->parent, vm_store_unref);
   g_mutex_unlock(&store->mutex);
   g_free(store);
 }
@@ -87,6 +89,7 @@ vm_store_t *vm_store_dup ( vm_store_t *src )
     dest->widget_map = g_hash_table_ref(src->widget_map);
   if(src->vars)
     dest->vars = datalist_ref(src->vars);
+  dest->parent = vm_store_ref(src->parent);
   g_mutex_unlock(&src->mutex);
   dest->transient = src->transient;
 
